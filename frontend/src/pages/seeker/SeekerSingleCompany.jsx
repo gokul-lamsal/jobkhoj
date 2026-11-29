@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Badge from "../../components/global/Badge";
 import { MdOutlineLocationOn } from "react-icons/md";
 import Button from "../../components/global/Button";
@@ -7,65 +7,56 @@ import { FiBriefcase } from "react-icons/fi";
 import { LuClock } from "react-icons/lu";
 import { FaArrowRight } from "react-icons/fa6";
 import { Link, useParams } from "react-router-dom";
-import { badgeType } from "../../components/helpers/ColorAndBadge";
-
-const companies = {
-  comp_01: {
-    company: {
-      name: "TechCorp Pvt Ltd",
-      initials: "TC",
-      verified: true,
-      location: "Lalitpur, Nepal",
-      website: "techcorp.com",
-      about:
-        "TechCorp is a leading industry player focusing on innovative solutions. We build web and mobile products for clients across Nepal and abroad, and we hire interns every semester.",
-      hiringInterns: "Every semester",
-    },
-    stats: {
-      openPositions: 3,
-      internships: 1,
-    },
-    positions: [
-      {
-        id: 1,
-        title: "Frontend Developer",
-        type: "Full time",
-        location: "Lalitpur, Nepal",
-        posted: "2d ago",
-      },
-      {
-        id: 2,
-        title: "Backend Intern",
-        type: "Internship",
-        location: "Lalitpur, Nepal",
-        posted: "3d ago",
-      },
-      {
-        id: 3,
-        title: "QA Engineer",
-        type: "Part time",
-        location: "Lalitpur, Nepal",
-        posted: "2w ago",
-      },
-    ],
-  },
-};
+import {
+  badgeType,
+  formattedDate,
+  getInitials,
+} from "../../components/helpers/ColorAndBadge";
+import Loader from "../../components/helpers/Loader";
+import api from "../../components/api/api";
+import { onlyUrl } from "../../components/helpers/CompanyCard";
+import ErrorLoader from "../../components/helpers/ErrorLoader";
 
 const SeekerSingleCompany = () => {
   const { id } = useParams();
-  const companyDetails = companies[id] ?? companies.comp_01;
+  const [companies, setCompanies] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const fetchData = async () => {
+    try {
+      const res = await api.get(`/api/companies/${id}`);
+      console.log(res.data.data);
+      const status = res.data.data.status;
+     
+      setCompanies(res.data.data);
+    } catch (err) {
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, [id]);
 
   const iconMap = {
-    "full time": { bg: "bg-green-100", color: "text-green-600" },
-    "internship": { bg: "bg-red-100", color: "text-red-600" },
-    "part time": { bg: "bg-indigo-100", color: "text-indigo-600" },
+    FULL_TIME: { bg: "bg-green-100", color: "text-green-600" },
+    INTERNSHIP: { bg: "bg-red-100", color: "text-red-600" },
+    PART_TIME: { bg: "bg-indigo-100", color: "text-indigo-600" },
+    CONTRACT: { bg: "bg-indigo-100", color: "text-indigo-600" },
   };
-  const hiringTypes = Object.entries(
-    companyDetails.positions.reduce((acc, position) => {
-      acc[position.type] = (acc[position.type] ?? 0) + 1;
-      return acc;
-    }, {}),
-  );
+  // const hiringTypes = Object.entries(
+  //   companies.jobs.reduce((acc, position) => {
+  //     acc[position.type] = (acc[position.type] ?? 0) + 1;
+  //     return acc;
+  //   }, {}),
+  // );
+  if (loading)
+    return (
+      <main className="flex justify-center items-center">
+        <Loader />
+      </main>
+    );
+  
   return (
     <main>
       <section className="mt-5">
@@ -75,31 +66,30 @@ const SeekerSingleCompany = () => {
           <div className="relative  px-10">
             <div className="absolute  top-[-20px] ">
               <div className="font-bold text-2xl  w-14 h-14 shadow-2xl shadow-gray-400 rounded-xl text-white flex justify-center items-center bg-purple-700 ring-gray-200 ring-2 ring-offset-3">
-                {companyDetails.company.initials}
+                {getInitials(companies.name)}
               </div>
             </div>
             <div className="ml-20  flex h  justify-between mt-3">
               <div className="flex flex-col">
                 <div className="flex gap-4">
-                  <h2 className="text-2xl font-bold">
-                    {companyDetails.company.name}
-                  </h2>
-                  <Badge
-                    type="primary"
-                    text={
-                      <>
-                        <span className="mr-0.75">✓</span>
-                        Verified compay
-                      </>
-                    }
-                  />
+                  <h2 className="text-2xl font-bold">{companies.name}</h2>
+                  {companies.status && (
+                    <Badge
+                      type={companies.status}
+                      text={
+                        <>
+                          <span className="mr-0.75">{companies.status}</span>
+                        </>
+                      }
+                    />
+                  )}
                 </div>
                 <div className=" mt-1 text-[15px] flex gap-8">
                   <div className="flex items-center  gap-0.5 text-gray-400  ">
                     <span>
                       <MdOutlineLocationOn size={17} />
                     </span>
-                    <span>{companyDetails.company.location}</span>
+                    <span>{companies.location}</span>
                   </div>
                 </div>
               </div>
@@ -125,14 +115,23 @@ const SeekerSingleCompany = () => {
           <div>
             <div className="flex justify-between border-b-2 border-gray-300/90 pb-6 ">
               <h2 className="text-xl font-semibold">Open positions</h2>
-              <Badge
-                type="info"
-                text={companyDetails.stats.openPositions + " active"}
-              />
+              <Badge type="info" text={companies.jobs.length + " active"} />
             </div>
             <div className="mt-3">
-              {companyDetails.positions.map((c) => {
-                const { bg, color } = iconMap[c.type.toLowerCase()];
+              <div className="flex justify-center items-center pt-10 ">
+              {
+                (companies.status === "REJECTED") &&
+                  <ErrorLoader message="this company has been rejected for the moment." removebtn={true}/>
+              }
+              {
+                (companies.status === "PENDING") &&
+                  <ErrorLoader message="Company is waiting for approval. Information will be shown after the approval." removebtn={true}/>
+              }
+              </div>
+              {companies.jobs.map((c) => {
+                const { bg, color } = iconMap[c.type];
+                console.log(c.type);
+
                 return (
                   <div
                     key={c.id}
@@ -154,7 +153,8 @@ const SeekerSingleCompany = () => {
                         </span>
                         <span className="text-xs flex gap-1 items-center text-gray-500 whitespace-nowrap">
                           {" "}
-                          <LuClock size={14} /> Posted {c.posted}
+                          <LuClock size={14} /> Posted{" "}
+                          {formattedDate(c.createdAt)}
                         </span>
                       </div>
                     </div>
@@ -189,7 +189,7 @@ const SeekerSingleCompany = () => {
           <div className="shrink-0 overflow-hidden rounded-2xl border border-gray-300 bg-white p-5 shadow-sm">
             <h3 className="text-lg font-semibold">About us</h3>
             <p className="mt-2 text-sm leading-6 text-gray-500">
-              {companyDetails.company.about}
+              {companies.description}
             </p>
           </div>
           <div className="flex-1 min-h-fit rounded-2xl border border-gray-300 bg-white p-5 shadow-sm">
@@ -200,7 +200,7 @@ const SeekerSingleCompany = () => {
                   Location
                 </p>
                 <p className="truncate text-sm font-semibold text-gray-700">
-                  {companyDetails.company.location}
+                  {companies.location}
                 </p>
               </div>
               <div className="min-w-0">
@@ -208,12 +208,12 @@ const SeekerSingleCompany = () => {
                   Website
                 </p>
                 <a
-                  href={`https://${companyDetails.company.website}`}
+                  href={`https://${companies.website}`}
                   target="_blank"
                   rel="noreferrer"
                   className="block truncate text-sm font-semibold text-primary hover:underline"
                 >
-                  {companyDetails.company.website}
+                  {onlyUrl(companies.website)}
                 </a>
               </div>
               <div className="min-w-0">
@@ -221,19 +221,19 @@ const SeekerSingleCompany = () => {
                   Open positions
                 </p>
                 <p className="text-sm font-semibold text-gray-700">
-                  {companyDetails.stats.openPositions}
+                  {companies.jobs.length}
                 </p>
               </div>
-              <div className="col-span-2 min-w-0">
+              {/* <div className="col-span-2 min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
                   Hiring
                 </p>
                 <p className="mt-1 text-sm font-semibold text-gray-700">
-                  {hiringTypes
+                  {companies.jobs
                     .map(([type, count]) => `${type} (${count})`)
                     .join(" · ")}
                 </p>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
