@@ -4,25 +4,13 @@ import Button from '../global/Button'
 import { FaChevronDown } from 'react-icons/fa';
 
 
-export const SearchDropDown = ({ selectedType, setSelectedType,dropDownOptions,title }) => {
+export const SearchDropDown = ({ selectedType, setSelectedType, dropDownOptions, title }) => {
     const [isOpen, setIsOpen] = useState(false)
-    const dropdownRef = useRef(null)
 
-    useEffect(() => {
-        if (!isOpen) return
 
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false)
-            }
-        }
-
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [isOpen])
 
     return (
-        <div ref={dropdownRef} className="relative w-full h-full">
+        <div className="relative w-full h-full">
             <button
                 onClick={() => setIsOpen(prev => !prev)}
                 type="button"
@@ -41,16 +29,15 @@ export const SearchDropDown = ({ selectedType, setSelectedType,dropDownOptions,t
                     ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
                     : "pointer-events-none -translate-y-2 scale-95 opacity-0"
                     }`}
-                aria-hidden={!isOpen}
             >
                 <ul className="space-y-1 text-sm font-medium text-gray-700">
                     {dropDownOptions.map((item) => (
                         <li key={item} >
                             <button
-                            type='button'
+                                type='button'
                                 onClick={() => {
                                     setSelectedType(item)
-                                     
+
                                     setIsOpen(false)
                                 }}
                                 className="cursor-pointer  w-full rounded-md px-3 py-2 hover:bg-gray-100 hover:text-indigo-600"

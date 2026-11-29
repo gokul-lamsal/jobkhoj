@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/global/Button";
-import { FiPlus } from "react-icons/fi";
+import { FiLock, FiPlus, FiUnlock } from "react-icons/fi";
 import { StatsCard } from "../seeker/SeekerDashBoard";
 import {
   badgeType,
@@ -43,22 +43,34 @@ const CompanyJobs = () => {
   }, []);
 
   if (loading) return <Loader />;
-  const handleDelete = async (id) => {
+
+  const handleToggle = async (id, toggleType) => {
     try {
-      await api.delete(`/api/jobs/${id}`)
-      toast.success("Job deleted")
-      fetchData()
+      if (toggleType === "close") await api.delete(`/api/jobs/${id}`);
+      else await api.put(`/api/jobs/${id}`, { isActive: true });
+      toast.success(toggleType === "close" ? "Job closed" : "Job reopened");
     } catch (err) {
-      toast.error("Something went wrong")
+      console.log(err);
+      toast.error(`Cloudn't ${toggleType} job. Please try again later.`)
+    } finally {
+      fetchData()
     }
 
   }
-  const deleteJob = (id) => {
-    modal.negative(
-      "Close this Job?",
-      "Closing this job will stop accepting new applications.",
-      () => handleDelete(id)
-    )
+  const toggleJob = (job) => {
+    if (job.isActive) {
+      modal.negative(
+        "Close this Job?",
+        "Closing this job will stop accepting new applications.",
+        () => handleToggle(job.id, "close")
+      )
+    } else {
+      modal.positive(
+        "Open this Job?",
+        "Opening this job will start accepting new applications.",
+        () => handleToggle(job.id, "open")
+      )
+    }
   }
   return (
     <div>
@@ -74,9 +86,9 @@ const CompanyJobs = () => {
             <Button
               type="button"
               btnType="primary"
-              text=<>
+              text={<>
                 <FiPlus className="mr-1" /> Post a job
-              </>
+              </>}
               classname={"font-medium bg-white"}
             />
           </Link>
@@ -114,10 +126,9 @@ const CompanyJobs = () => {
                   className={`px-5 text-[14px] mx-1.5 font-semibold py-2 transition-all duration-200 ease-in-out cursor-pointer border  ${e === currentStatus ? "bg-primary  border-primary text-white" : "bg-white text-gray-600   border-gray-300"} rounded-full`}
                 >
                   {e}
-                  <span className="text-[12px] ml-3">
+                  {/* <span className="text-[12px] ml-3">
                     {Math.floor(Math.random() * 4) + 1}
-                    {/* Aaile ko lagi random number , paxi backend bata aauxa , maybe lol */}
-                  </span>
+                  </span> */}
                 </button>
               );
             })}
@@ -184,7 +195,7 @@ const CompanyJobs = () => {
                         classname="text-gray-600!"
                       />
                     </Link>
-                    <div className="h-10 w-14">
+                    <Link className="h-10 w-14" to={`/employer/edit-job/${job.id}`}>
                       <Button
                         type="button"
                         text={
@@ -195,11 +206,16 @@ const CompanyJobs = () => {
                         btnType="secondary"
                         className="text-gray-600"
                       />
-                    </div>
-                    <button className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100" onClick={() => deleteJob(job.id)}>
-                      <span className="text-red-600 hover:cursor-pointer" >
-                        <RiDeleteBinLine size={20} />
-                      </span>
+                    </Link>
+                    <button
+                      onClick={() => toggleJob(job)}
+                      title={job.isActive ? "Close job" : "Reopen job"}
+                      className={`flex h-10 w-14 cursor-pointer items-center justify-center rounded-xl transition-colors ${job.isActive
+                        ? "bg-rose-50 text-rose-600 hover:bg-rose-100"
+                        : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+                        }`}
+                    >
+                      {job.isActive ? <FiLock /> : <FiUnlock />}
                     </button>
                   </td>
                 </tr>

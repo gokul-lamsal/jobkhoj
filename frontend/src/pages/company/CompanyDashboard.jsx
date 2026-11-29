@@ -30,7 +30,7 @@ const RecentApplication = ({ applicationList, fetchData }) => {
   const rejectApplicant = (id) => {
     modal.negative(
       "Reject Applicant?",
-      "This applicant will not move forward for this job. They will see their application status as Rejected.",
+      "This applicant will be rejected for the job. They will see their application status as Rejected.",
       () => handleDecision(id, "REJECTED")
     )
   }

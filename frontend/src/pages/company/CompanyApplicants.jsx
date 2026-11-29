@@ -8,8 +8,11 @@ import { CiLocationOn } from "react-icons/ci";
 import ApplicantsCard from "../../components/helpers/ApplicantsCard";
 import Loader from "../../components/helpers/Loader";
 import ErrorLoader from "../../components/helpers/ErrorLoader";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import api from "../../components/api/api";
+import { modal } from "../../components/helpers/Modal";
+import { toast } from "react-toastify";
+
 
 const CompanyApplicants = () => {
   const applicantsData = {
@@ -21,89 +24,113 @@ const CompanyApplicants = () => {
   };
   const [jobData, setJobData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [applicantData,setApplicantsData] = useState(null);
-  const {id} = useParams();
+  const [applicantData, setApplicantsData] = useState(null);
+  const { id } = useParams();
 
   const [currentStatus, setCurrentStatus] = useState("All");
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await api.get(`/api/jobs/${id}`);
-        const response = await api.get(`/api/applications/jobs/${id}`)
-        setJobData(res.data.data);
-        setApplicantsData(response.data.data);
-      } catch (err) {
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const fetchData = async () => {
+    try {
+      const res = await api.get(`/api/jobs/${id}`);
+      const response = await api.get(`/api/applications/jobs/${id}`)
+      setJobData(res.data.data);
+      setApplicantsData(response.data.data);
+    } catch (err) {
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
+    fetchData();
+  }, [id]);
+
+  const handleDecision = async (id, status) => {
+    try {
+      await api.put(`/api/applications/${id}/status`, { status });
+      toast.success(status === "ACCEPTED" ? "Applicant accepted" : "Applicant rejected");
+      fetchData();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Something went wrong");
+    }
+  };
+  const acceptApplicant = (id) => {
+    modal.positive(
+      "Accept Applicant?",
+      "This applicant will be accepted for the job. They will see their application status as Accepted.",
+      () => handleDecision(id, "ACCEPTED")
+    )
+  }
+  const rejectApplicant = (id) => {
+    modal.negative(
+      "Reject Applicant?",
+      "This applicant will be rejected for the job. They will see their application status as Rejected.",
+      () => handleDecision(id, "REJECTED")
+    )
+  }
 
   if (loading) return <Loader />;
   if (!jobData || !applicantData) return <ErrorLoader />;
   return (
     <div>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2 text-sm">
         <p className="text-gray-400">{applicantsData.breadcrumb.parent}</p>
 
         <p className="text-gray-400">&gt;</p>
 
-        <p className="font-bold">{applicantsData.breadcrumb.current}</p>
+        <p className="font-semibold text-gray-800">{jobData.title}</p>
       </div>
 
-      <div className="flex mt-4 gap-2 ">
-        <div className="bg-linear-to-r from-blue-500 to-blue-700  w-[4rem] h-[4rem] flex justify-center items-center rounded-2xl">
+      <div className="mt-5 flex items-start gap-4">
+        <div className="flex h-[4rem] w-[4rem] shrink-0 items-center justify-center rounded-2xl bg-linear-to-r from-blue-500 to-blue-700">
           <div className="text-2xl font-bold text-white">
             {getInitials(jobData.title)}
           </div>
         </div>
 
-        <div className="w-full flex justify-between">
-          <div className="  flex  flex-col">
-            <div className="text-3xl font-bold">
-              {jobData.title}: Applicants
-            </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <h1 className="truncate text-3xl font-bold">
+            {jobData.title}: Applicants
+          </h1>
 
-            <div className="flex justify-between items-center">
-              <div className="flex gap-2">
-                <Badge
-                  type={badgeType[jobData.type]}
-                  text={jobData.type}
-                />
-                <div>{jobData.location}</div>
-                <div>{formattedDate(jobData.deadline)}</div>
-              </div>
-            </div>
-          </div>
-          <div className="h-[3rem] ">
-            <Button
-              type="button"
-              text={
-                <>
-                  <FiEdit3 className="mr-1" />
-                  Edit Job
-                </>
-              }
-              btnType="secondary"
-              className="text-gray-600 "
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+            <Badge
+              type={badgeType[jobData.type]}
+              text={jobData.type}
             />
+            <span className="flex items-center gap-1.5">
+              <CiLocationOn size={16} className="shrink-0" />
+              {jobData.location}
+            </span>
+            <span>ending {formattedDate(jobData.deadline)}</span>
           </div>
         </div>
+
+        <Link to={`/employer/edit-job/${id}`} className="shrink-0">
+          <Button
+            type="button"
+            text={
+              <>
+                <FiEdit3 className="mr-1" />
+                Edit Job
+              </>
+            }
+            btnType="secondary"
+            className="text-gray-600 "
+          />
+        </Link>
       </div>
 
-      <div className="my-5 ">
+      <div className="mt-6 flex flex-wrap items-center gap-2">
         {["All", "pending", "Accepted", "Rejected"].map((e) => {
           return (
             <button
               onClick={() => setCurrentStatus(e)}
               key={e}
-              className={`px-5 text-[14px] mx-1.5 font-semibold py-2 transition-all duration-200 ease-in-out cursor-pointer border  ${e === currentStatus ? "bg-primary  border-primary text-white" : "bg-white text-gray-600   border-gray-300"} rounded-full`}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-5 py-2 text-[14px] font-semibold capitalize transition-all duration-200 ease-in-out ${e === currentStatus ? "bg-primary border-primary text-white" : "border-gray-300 bg-white text-gray-600 hover:border-gray-400"}`}
             >
               {e}
-              <span className="text-[12px] ml-3">
+              <span className={`text-[12px] ${e === currentStatus ? "text-white/80" : "text-gray-400"}`}>
                 {Math.floor(Math.random() * 4) + 1}
                 {/* Aaile ko lagi random number , paxi backend bata aauxa , maybe lol */}
               </span>
@@ -112,7 +139,7 @@ const CompanyApplicants = () => {
         })}
       </div>
 
-      <div className="mt-10 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {applicantData.map((applicants) => {
           return (
             <ApplicantsCard
@@ -126,6 +153,9 @@ const CompanyApplicants = () => {
               coverletter={applicants.message}
               appliedDate={formattedDate(applicants.appliedAt)}
               status={applicants.status}
+              resumeUrl={applicants.resumeUrl}
+              onAccept={() => acceptApplicant(applicants.id)}
+              onReject={() => rejectApplicant(applicants.id)}
             />
           );
         })}

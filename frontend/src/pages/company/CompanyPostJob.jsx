@@ -63,11 +63,11 @@ function CompanyPostJob() {
     }));
   };
   const getFormattedSalary = () => {
-    return `NPR ${Number(salary.minSalary) / 1000}k - ${Number(salary.maxSalary) / 1000}k`;
+    return
   }
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const finalSalary = getFormattedSalary()
+    const finalSalary =  `NPR ${salary.minSalary} - ${salary.maxSalary }`;
     const tempData = {
       ...data,
       salary: finalSalary,

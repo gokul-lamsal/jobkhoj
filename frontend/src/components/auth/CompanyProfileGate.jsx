@@ -39,6 +39,7 @@ const CompanyProfileGate = () => {
   if (!company) {
     return (
       <ErrorLoader
+      title={"Company not found!"}
         message="Please create your company profile first."
         btnText="Create Profile"
         redirectTo="/employer/profile"

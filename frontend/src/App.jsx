@@ -37,6 +37,7 @@ import AdminJobList from "./pages/admin/AdminJobList";
 import Callback from "./pages/auth/Callback";
 import "react-toastify/dist/ReactToastify.css";
 import { Bounce, ToastContainer } from "react-toastify";
+import CompanyEditJob from "./pages/company/CompanyEditJob";
 
 function App() {
   const route = createBrowserRouter([
@@ -159,6 +160,10 @@ function App() {
                 {
                   path: "jobs/:id",
                   element: <CompanyApplicants />,
+                },
+                {
+                  path: "edit-job/:id",
+                  element: <CompanyEditJob />,
                 },
               ],
             },

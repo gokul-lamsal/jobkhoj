@@ -1,12 +1,10 @@
 import React, { useState } from 'react'
 import Badge from '../global/Badge';
-import { badgeType, statusBadge } from './ColorAndBadge';
+import { statusBadge } from './ColorAndBadge';
 import { MdOutlineEmail } from "react-icons/md";
 import { FiCheck, FiPhone, FiX } from "react-icons/fi";
 import Button from '../global/Button';
 import { LuDownload } from "react-icons/lu";
-import { MdDone } from "react-icons/md";
-import { RxCross2 } from "react-icons/rx";
 import Tag from '../global/Tag';
 
 
@@ -20,7 +18,10 @@ const ApplicantsCard = ({
   skills = [],
   coverletter = "",
   appliedDate,
+  resumeUrl,
   status,
+  onAccept,
+  onReject,
 }) => {
   const [expanded, setExpanded] = useState(false);
 
@@ -73,7 +74,6 @@ const ApplicantsCard = ({
             <button
               type="button"
               onClick={(e) => {
-                e.stopPropagation();
                 setExpanded((prev) => !prev);
               }}
               className="cursor-pointer text-sm font-medium text-violet-600 hover:underline"
@@ -96,7 +96,7 @@ const ApplicantsCard = ({
 
       {/* Actions */}
       <div className="mt-auto flex items-center justify-between gap-4">
-        <div className="h-10">
+       {resumeUrl &&  <div className="h-10">
           <Button
             type="button"
             text={
@@ -108,13 +108,14 @@ const ApplicantsCard = ({
             btnType="secondary"
             classname="text-gray-600!"
           />
-        </div>
+        </div>}
 
         {isPending ? (
-          <div className="flex gap-3">
+          <div className="flex gap-3 ml-auto">
             <div className="h-9 w-24">
               <Button
                 type="button"
+                onClick={onAccept}
                 text={
                   <>
                     <FiCheck size={16} />
@@ -127,6 +128,7 @@ const ApplicantsCard = ({
             <div className="h-9 w-24">
               <Button
                 type="button"
+                onClick={onReject}
                 text={
                   <>
                     <FiX size={16} />
