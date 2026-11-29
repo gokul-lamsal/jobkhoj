@@ -113,8 +113,8 @@ const SeekerJobPage = () => {
   if (loading) return <Loader />;
 
   const checkUser = () => {
-    return user && user.role === "seeker";
-  };
+    return user && (user.role === "SEEKER")
+  }
   const openApply = () => {
     if (checkUser()) {
       setSeekerPopup((prev) => !prev);

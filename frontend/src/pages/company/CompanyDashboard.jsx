@@ -8,9 +8,12 @@ import api from '../../components/api/api'
 import Loader from '../../components/helpers/Loader'
 import { modal } from '../../components/helpers/Modal'
 import { toast } from 'react-toastify'
+import CompanyViewPopup from './CompanyViewPopup'
 
 
 const RecentApplication = ({ applicationList, fetchData }) => {
+  const [openPopup, setopenPopup] = useState(false)
+  const [popupData,setPopupData] = useState(null)
   const handleDecision = async (id, status) => {
     try {
       await api.put(`/api/applications/${id}/status`, { status });
@@ -34,6 +37,11 @@ const RecentApplication = ({ applicationList, fetchData }) => {
       () => handleDecision(id, "REJECTED")
     )
   }
+  
+const handleListOpen = (list)=>{
+   setopenPopup(true)
+   setPopupData(list)
+}
   return (
     <div className="flex my-8  flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
       <div className='flex justify-between border-b pb-4 border-gray-200'>
@@ -101,12 +109,14 @@ const RecentApplication = ({ applicationList, fetchData }) => {
                       </>
                     ) : (
                       <div className='h-9 w-24'>
-                        <Button text={"View"} btnType='secondary' />
+                        <Button text={"View"} btnType='secondary' type='button' onClick={() => handleListOpen(list)} />
                       </div>
                     )
                   }
 
-
+                  {
+                    (openPopup && popupData) && <CompanyViewPopup setopenPopup={setopenPopup} data={popupData}/>
+                  }
                 </div>
               </div>
             )
@@ -140,9 +150,13 @@ const CompanyDashboard = () => {
               id: job.id,
               title: job.title
             },
+            resumeUrl:a.resumeUrl,
+            skills:a.user.profile.skills,
+            message:a.message,
             status: a.status,
             appliedAt: a.appliedAt,
             email: a.user.email,
+            phone: a.user.profile.phone,
             fullName: a.user.profile?.fullName,
             id: a.id,
 
@@ -272,7 +286,7 @@ const CompanyDashboard = () => {
                   )
                 })
               }
-             
+
             </div>
           </div>
         </div>
