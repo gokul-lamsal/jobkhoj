@@ -1,105 +1,58 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { HiMagnifyingGlass } from "react-icons/hi2";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Badge from "../../components/global/Badge";
 import {
-  badgeType,
+  formattedDate,
+  getInitials,
   gradients,
   roleType,
   statusBadge,
 } from "../../components/helpers/ColorAndBadge";
 import Pagination from "../../components/global/Pagination";
+import api from "../../components/api/api";
+import Loader from "../../components/helpers/Loader";
+import ErrorLoader from "../../components/helpers/ErrorLoader";
+import { modal } from "../../components/helpers/Modal";
+import { toast } from "react-toastify";
 
 const AdminUserList = () => {
-  const applicationList = [
-    {
-      id: 101,
-      name: "TechCorp Pvt Ltd",
-      initials: "TP",
-      accentColor: "purple",
-      role: "company",
-      status: "Active",
-      companyStatus: "pending",
-      joined: "30 Nov 2026",
-      email: "HrTech@example.com",
-    },
-    {
-      id: 90,
-      name: "Rohan Karki",
-      initials: "RK",
-      accentColor: "green",
-      role: "seeker",
-      status: "Active",
-      joined: "30 Nov 2026",
-      email: "Rohan@example.com",
-    },
-    {
-      id: 102,
-      name: "StartUp Hub",
-      initials: "SH",
-      accentColor: "green",
-      role: "company",
-      companyStatus: "accepted",
-      status: "Inactive",
-      joined: "30 Nov 2026",
-      email: "Founder@example.com",
-    },
-    {
-      id: 103,
-      name: "Suman Shrestha",
-      initials: "SS",
-      accentColor: "indigo",
-      role: "seeker",
-      status: "Active",
-      joined: "30 Aug 2026",
-      email: "Suman@example.com",
-    },
-    {
-      id: 98,
-      name: "Alice Wong",
-      initials: "AW",
-      accentColor: "pink",
-      role: "Admin",
-      status: "Inactive",
-      joined: "15 Nov 2026",
-      email: "Alice@example.com",
-    },
-    {
-      id: 93,
-      name: "Fake IT Ltd",
-      initials: "FI",
-      accentColor: "emerald",
-      role: "company",
-      companyStatus: "rejected",
-      status: "Active",
-      joined: "03 Oct 2026",
-      email: "Spam@example.com",
-    },
-  ];
+ 
+  const [users, setUsers] = useState(null)
+  const [loading, setLoading] = useState(true)
+
   const [currentStatus, setCurrentStatus] = useState("All");
-  const stats = [
-    {
-      label: "Active userss",
-      value: 4,
-      textColor: "text-green-400",
-      color: "text-purple-600",
-      bg: "bg-purple-200",
-    },
-    {
-      label: "Total applicants",
-      value: 64,
-      textColor: "text-blue-400",
-      color: "text-blue-600",
-      bg: "bg-blue-200",
-    },
-    {
-      label: "Waiting for review",
-      value: 21,
-      textColor: "text-orange-400",
-      color: "text-orange-600",
-      bg: "bg-orange-200",
-    },
-  ];
+  const fetchData = async () => {
+    try {
+      const getUsers = await api.get("/api/admin/users?limit=10")
+      setUsers(getUsers.data.data);
+    } catch (err) {
+
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchData();
+  }, []);
+  if (loading) return <Loader />;
+  if (!users) return <ErrorLoader />;
+  const handleDelete = async (id) => {
+    try {
+      await api.delete(`/api/admin/users/${id}`)
+      toast.success("User deleted")
+      fetchData()
+    } catch (err) {
+      toast.error("Something went wrong")
+    }
+  }
+  const deleteUser = (id) => {
+    modal.negative(
+      "Delete this user?",
+      "This permanently removes the account and all its data. This can't be undone.",
+      () => handleDelete(id)
+    )
+  }
   return (
     <div>
       <div>
@@ -110,7 +63,6 @@ const AdminUserList = () => {
         </p>
       </div>
 
-      {/* Last sections begins */}
       <div className="border  mt-4 flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-t-2xl">
         <div className="flex justify-between items-center w-full">
           <div className="flex flex-col gap-2 w-[25rem] mt-4">
@@ -159,49 +111,52 @@ const AdminUserList = () => {
             </tr>
           </thead>
           <tbody className="bg-white">
-            {applicationList.map((users) => {
+            {users.map(({ id, company, createdAt, email, profile, role }) => {
+              const status = company?.status?.toLowerCase() || "-";
+              const isAdmin = role === "ADMIN";
+
+              const name = isAdmin
+                ? "Admin"
+                : company?.name || profile?.fullName;
               return (
-                <tr key={users.id}>
+                <tr key={id}>
                   <td className=" py-4.5 px-5 font-semibold">
                     <div className="flex gap-3 items-center">
                       <div
-                        className={`h-11 w-11 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[users.accentColor]}`}
+                        className={`h-11 w-11 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[role]}`}
                       >
-                        {users.initials}
+                        {getInitials(name)}
                       </div>
                       <div className="flex flex-col ">
-                        <h3 className="font-bold -mt-0.5 ">{users.name}</h3>
+                        <h3 className="font-bold -mt-0.5 ">{name}</h3>
                         <span className=" text-[13px]  -mt-0.5 font-semibold text-gray-400">
-                          {users.email}
+                          {email}
                         </span>
                       </div>
                     </div>
                   </td>
-             
+
                   <td className=" py-4.5 px-5  text-gray-500">
-                    <Badge
-                      text={users.role}
-                      type={roleType[users.role.toLowerCase()]}
-                    />
+                    <Badge text={role} type={roleType[role.toLowerCase()]} />
                   </td>
                   <td>
-                    {users?.role?.toLowerCase() === "company" ? (
+                    {role === "COMPANY" ? (
                       <Badge
-                        text={"●  " + users.companyStatus}
-                        type={statusBadge[users.companyStatus.toLowerCase()]}
+                        text={"●  " + status}
+                        type={statusBadge[status]}
                       />
                     ) : (
-                      <span className="text-gray-400">-</span>
+                      <span className="text-gray-400">{status}</span>
                     )}
                   </td>
-                  <td className=" py-4.5 px-5 ">{users.joined}</td>
+                  <td className=" py-4.5 px-5 ">  {formattedDate(createdAt)}</td>
 
                   <td className="flex justify-center items-center  gap-2 py-4.5 px-5 font-semibold">
-                    <div className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100">
-                      <button className="text-red-600 hover:cursor-pointer">
+                    <button className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100" onClick={() => deleteUser(id)}>
+                      <div className="text-red-600 hover:cursor-pointer">
                         <RiDeleteBinLine size={20} />
-                      </button>
-                    </div>
+                      </div>
+                    </button>
                   </td>
                 </tr>
               );
@@ -210,12 +165,12 @@ const AdminUserList = () => {
         </table>
       </div>
       {/* Pagination part */}
-      <div className="border justify-between   flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-b-2xl">
+      {/* <div className="border justify-between   flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-b-2xl">
         <div className="text-gray-400">Showing 1 to 7 of 1,789 userss</div>
         <div>
           <Pagination totalPages={22} />
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

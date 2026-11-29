@@ -11,11 +11,14 @@ import api from "../../components/api/api";
 import { toast } from "react-toastify";
 
 const CompanyProfile = () => {
-  const [newProfile,setNewProfile] = useState(false);
+  const [newProfile, setNewProfile] = useState(false);
   const noProfileInit = { name: "", website: "", location: "", description: "" };
   const [file, setFile] = useState(null);
   const [img, setImg] = useState(null);
   const [companyProfileInfo, setCompanyProfileInfo] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [btnLoading, setBtnLoading] = useState(false);
+
   useEffect(() => {
     console.log(file);
     if (file) {
@@ -25,20 +28,16 @@ const CompanyProfile = () => {
     }
   }, [file]);
 
-  const [loading, setLoading] = useState(true);
-  const [btnLoading, setBtnLoading] = useState(false);
-
   const fetchData = async () => {
     try {
       const res = await api.get("/api/companies/my");
 
       setCompanyProfileInfo(res.data.data);
-      setNewProfile(false)
+      setNewProfile(false);
     } catch (err) {
-      if (err.response.status === 404) {
-      setCompanyProfileInfo(noProfileInit);
-      setNewProfile(true);
-
+      if (err.response?.status === 404) {
+        setCompanyProfileInfo(noProfileInit);
+        setNewProfile(true);
       }
     } finally {
       setLoading(false);

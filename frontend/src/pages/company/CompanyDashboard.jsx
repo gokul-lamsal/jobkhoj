@@ -1,21 +1,39 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from "../../components/global/Button"
 import { FiCheck, FiPlus, FiX } from 'react-icons/fi'
 import Badge from '../../components/global/Badge'
-import { gradients, statusBadge } from '../../components/helpers/ColorAndBadge'
+import { formattedDate, getInitials, gradients, statusBadge } from '../../components/helpers/ColorAndBadge'
+import api from '../../components/api/api'
+import Loader from '../../components/helpers/Loader'
+import { modal } from '../../components/helpers/Modal'
+import { toast } from 'react-toastify'
 
 
-const RecentApplication = () => {
-  const applicationList = [
-    { "id": 101, "name": "John Doe", "initials": "JD", "jobTitle": "Frontend Developer", "timeAgo": "2 hours ago", "status": "PENDING" },
-    { "id": 90, "name": "Rohan Karki", "initials": "RK", "jobTitle": "Backend Intern", "timeAgo": "5 days ago", "status": "REJECTED" },
-    { "id": 102, "name": "Jane Smith", "initials": "JS", "jobTitle": "Backend Intern", "timeAgo": "5 hours ago", "status": "PENDING" },
-    { "id": 103, "name": "Suman Shrestha", "initials": "SS", "jobTitle": "Frontend Developer", "timeAgo": "Yesterday", "status": "PENDING" },
-    { "id": 98, "name": "Alice Wong", "initials": "AW", "jobTitle": "QA Engineer", "timeAgo": "2 days ago", "status": "ACCEPTED" },
-    { "id": 93, "name": "Priya Gurung", "initials": "PG", "jobTitle": "UI/UX Designer", "timeAgo": "4 days ago", "status": "ACCEPTED" },
-    
-  ]
+const RecentApplication = ({ applicationList, fetchData }) => {
+  const handleDecision = async (id, status) => {
+    try {
+      await api.put(`/api/applications/${id}/status`, { status });
+      toast.success(status === "ACCEPTED" ? "Applicant accepted" : "Applicant rejected");
+      fetchData();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Something went wrong");
+    }
+  };
+  const acceptApplicant = (id) => {
+    modal.positive(
+      "Accept Applicant?",
+      "This applicant will be accepted for the job. They will see their application status as Accepted.",
+      () => handleDecision(id, "ACCEPTED")
+    )
+  }
+  const rejectApplicant = (id) => {
+    modal.negative(
+      "Reject Applicant?",
+      "This applicant will be rejected for the job. They will see their application status as Rejected.",
+      () => handleDecision(id, "REJECTED")
+    )
+  }
   return (
     <div className="flex my-8  flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
       <div className='flex justify-between border-b pb-4 border-gray-200'>
@@ -31,16 +49,19 @@ const RecentApplication = () => {
       </div>
       <div className='flex flex-col gap-6  [&>div]:not-last:pb-4 divide-y-2 divide-gray-200 '>
         {
-          applicationList.map((list) => {
+          !(applicationList) && <span className='text-center'>Nothing for now.</span>
+        }
+        {
+          applicationList?.map((list) => {
             return (
               <div key={list.id} className='flex  justify-between items-center '>
                 <div className='flex gap-3 items-center'>
                   <div className={`h-11 w-11 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients["blue"]}`} >
-                    {list.initials}
+                    {getInitials(list.fullName)}
                   </div>
                   <div className='flex flex-col '>
-                    <h3 className='font-bold -mt-0.5 '>{list.name}</h3>
-                    <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>Applied for {list.jobTitle}. ({list.timeAgo})</span>
+                    <h3 className='font-bold -mt-0.5 '>{list.fullName}</h3>
+                    <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>Applied for {list.job.title}. ({formattedDate(list.appliedAt)})</span>
                   </div>
                 </div>
                 <div className='flex w-[20rem] gap-2  justify-between items-center'>
@@ -53,6 +74,7 @@ const RecentApplication = () => {
                         <div className="h-9 w-24">
                           <Button
                             type="button"
+                            onClick={() => acceptApplicant(list.id)}
                             text={
                               <>
                                 <FiCheck size={16} />
@@ -65,6 +87,8 @@ const RecentApplication = () => {
                         <div className="h-9 w-24">
                           <Button
                             type="button"
+                            onClick={() => rejectApplicant(list.id)}
+
                             text={
                               <>
                                 <FiX size={16} />
@@ -75,9 +99,9 @@ const RecentApplication = () => {
                           />
                         </div>
                       </>
-                    ):(
+                    ) : (
                       <div className='h-9 w-24'>
-                      <Button  text={"View"} btnType='secondary'/>
+                        <Button text={"View"} btnType='secondary' />
                       </div>
                     )
                   }
@@ -94,62 +118,96 @@ const RecentApplication = () => {
   )
 }
 const CompanyDashboard = () => {
-  const companyDetails = {
-    name: "Jhon",
-    applications: 64,
-    applicationStatus: [
-      {
-        title: "Pending",
-        per: 33,
-      },
-      {
-        title: "Accepted",
-        per: 20,
-      },
-      {
-        title: "Rejected",
-        per: 47,
+  const [details, setDetails] = useState(null)
+  const [loading, setLoading] = useState(true);
+  const fetchAll = async () => {
+    try {
+      const [{ data: companyRes }, { data: jobsRes }] = await Promise.all([
+        api.get("/api/companies/my"),
+        api.get("/api/jobs/my", { params: { limit: 100 } })
+      ])
+      const companyData = companyRes.data;
+      const jobs = jobsRes.data;
+
+
+      const applicationsByJobs = jobs.map((e) => ({ title: e.title, count: e._count.applications, id: e.id })).filter(e => e.count >= 1)
+
+
+      const recentApplications = (await Promise.all(
+        applicationsByJobs.map((job) =>
+          api.get(`/api/applications/jobs/${job.id}`, { params: { limit: 100 } }).then((res) => res.data.data.map((a) => ({
+            job: {
+              id: job.id,
+              title: job.title
+            },
+            status: a.status,
+            appliedAt: a.appliedAt,
+            email: a.user.email,
+            fullName: a.user.profile?.fullName,
+            id: a.id,
+
+          }))
+          )
+        )
+      )).flat().sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt));
+      const countJobStatus = (s) => (recentApplications.filter(e => e.status === s)).length
+
+      const byJobs = applicationsByJobs.sort((a, b) => b.count - a.count).slice(0, 4)
+
+      const jobObj = {
+        totalJobs: jobs.length,
+        totalApplicants: applicationsByJobs.reduce((n, x) => n + x.count, 0),
+        recentApplicants: recentApplications.slice(0, 6),
+        byJobs,
+        status: {
+          pending: countJobStatus("PENDING"),
+          accepted: countJobStatus("ACCEPTED"),
+          rejected: countJobStatus("REJECTED"),
+        },
+        companyName: companyData.name
       }
-    ],
-    jobs: [
-      {
-        title: "Frontend developer",
-        amt: 24,
-      },
-      {
-        title: "UI/UX designer",
-        amt: 17,
-      },
-      {
-        title: "Backend developer",
-        amt: 12,
-      },
-      {
-        title: "QA Engineer",
-        amt: 20,
-      },
-    ],
-    totalJobs: 73
+      console.log(jobObj);
+
+      setDetails(jobObj)
+    } catch (err) {
+      console.log("error while fetching company dashboard", err);
+
+    } finally {
+      setLoading(false)
+    }
   }
+  useEffect(() => {
+
+    fetchAll()
+  }, [])
+  if (loading) return <Loader />;
+
+
   const barGraphColor = {
-    pending: "#ef4444",
-    accepted: "#3b82f6",
-    rejected: "#22c55e"
+    pending: "#f59e0b",
+    accepted: "#059669",
+    rejected: "#f43f5e"
   }
+  const calculateStatus = (s) => {
+    const total = details.status.pending + details.status.rejected + details.status.accepted;
+    return total ? Math.round((details.status[s] / total) * 100) : 0;
+  };
   const BarGraph = () => {
+    const acceptedEnd = calculateStatus("accepted");
+    const rejectedEnd = acceptedEnd + calculateStatus("rejected");
     return (
       <div>
-        <div className="w-45 h-45 rounded-full relative"
+        <div className="w-45 h-45 rounded-full relative rotate-[0.1deg]"
           style={{
             background: `conic-gradient(
-          ${barGraphColor.pending} 0% 30%,
-          ${barGraphColor.accepted} 30% 65%,
-          ${barGraphColor.rejected} 65% 100%
-        )`
+          ${barGraphColor.accepted} 0% ${acceptedEnd}%,
+          ${barGraphColor.rejected} ${acceptedEnd}% ${rejectedEnd}%,
+          ${barGraphColor.pending} ${rejectedEnd}% 100%
+        )`,
           }}
         >
           <div className="absolute inset-5 bg-white rounded-full flex flex-col items-center justify-center">
-            <p className='text-2xl font-semibold'>{companyDetails.applications}</p>
+            <p className='text-2xl font-semibold'>{details.totalApplicants}</p>
             <p className='text-gray-400'>total</p>
           </div>
         </div>
@@ -164,7 +222,7 @@ const CompanyDashboard = () => {
       <div className="flex justify-between">
         <div>
 
-          <h1 className="font-bold text-2xl">Good morning, {companyDetails.name}</h1>
+          <h1 className="font-bold text-2xl ">Good morning, <span className='text-red-500'>{details.companyName}</span></h1>
           <p className="text-sm text-gray-400">
             Heere is what is happening with your hiring today
           </p>
@@ -174,38 +232,39 @@ const CompanyDashboard = () => {
             <Badge text={"Verified company"} type='success' />
           </div>
           <Link to={`post-job`}>
-            <Button type="button" btnType="primary" text=<><FiPlus className="mr-1" /> Post a job</> classname={"font-medium bg-white"} />
+            <Button type="button" classname={"font-medium bg-white"} btnType="primary" text={<><FiPlus className="mr-1" /> Post a job </>} />
           </Link>
         </div>
       </div>
       <div className='mt-8 grid  grid-cols-2 gap-6 '>
-        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white cursor-pointer rounded-2xl">
+        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white  rounded-2xl">
           <div>
 
             <h2 className="font-bold text-xl">Application status</h2>
             <p className="text-sm text-gray-400">
-              All time , {companyDetails.applications} applications
+              All time , {details.totalApplicants} applications
             </p>
           </div>
-          <div className='flex gap-5'>
+          <div className='flex gap-5 items-start'>
             <BarGraph />
             <div className='flex flex-col grow gap-2'>
               {
-                companyDetails.applicationStatus.map((app) => {
+                Object.keys(details.status ?? {}).map((s) => {
+
                   return (
                     <div className='flex flex-col gap-1.5'>
                       <div className='flex justify-between '>
                         <div className='flex items-center gap-2'>
-                          <div style={{ backgroundColor: barGraphColor[app.title.toLowerCase()] }} className={`w-2.5 h-2.5 rounded-full`}></div>
-                          <span className='capitalize font-semibold'>{app.title}</span>
+                          <div style={{ backgroundColor: barGraphColor[s] }} className={`w-2.5 h-2.5 rounded-full`}></div>
+                          <span className='capitalize font-semibold'>{s}</span>
                         </div>
                         <div className='flex gap-2 font-semibold items-center'>
-                          <span className=''>{Math.floor(companyDetails.applications * (app.per / 100))}</span>
-                          <span className='text-[12px] text-gray-500'>({app.per}%)</span>
+                          <span className=''>{details.status[s]}</span>
+                          <span className='text-[12px] text-gray-500'>{calculateStatus(s)}%</span>
                         </div>
                       </div>
                       <div className='grow h-2 rounded-2xl bg-gray-300/80'>
-                        <div style={{ width: app.per + "%", backgroundColor: barGraphColor[app.title.toLowerCase()] }} className='rounded-2xl h-full'>
+                        <div style={{ width: calculateStatus(s) + "%", backgroundColor: barGraphColor[s] }} className='rounded-2xl h-full'>
 
                         </div>
                       </div>
@@ -213,18 +272,16 @@ const CompanyDashboard = () => {
                   )
                 })
               }
-              <div className='mt-6'>
-                <Button type='button' text={'Review 21 pending applicants'} />
-              </div>
+             
             </div>
           </div>
         </div>
-        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white cursor-pointer rounded-2xl">
+        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
           <div className='flex justify-between'>
             <div>
               <h2 className="font-bold text-xl">Applicants by job</h2>
               <p className="text-sm text-gray-400">
-                All time , {companyDetails.totalJobs} jobs
+                All time , {details.totalJobs} jobs
               </p>
             </div>
             <Link to={"jobs"} className='w-30 h-10'>
@@ -233,18 +290,18 @@ const CompanyDashboard = () => {
           </div>
           <div className='flex flex-col gap-2'>
             {
-              companyDetails.jobs.map((j, i) => {
+              details.byJobs.map((j, i) => {
                 return (
                   <div className='flex flex-col gap-2 '>
                     <div className='flex  justify-between items-center'>
                       <span>{j.title}</span>
                       <div>
-                        <span>{j.amt}</span>
+                        <span>{j.count}</span>
                         <span className='text-[12px] ml-2 text-gray-500'>applicants</span>
                       </div>
                     </div>
                     <div className='grow h-2 rounded-2xl bg-gray-300/80'>
-                      <div style={{ width: (j.amt / companyDetails.totalJobs) * 100 + "%" }} className='rounded-2xl h-full bg-purple-700 w-[20%]'>
+                      <div style={{ width: (j.count / Math.max(...details.byJobs.map(e => e.count), 1)) * 100 + "%" }} className='rounded-2xl h-full bg-purple-700 w-[20%]'>
 
                       </div>
                     </div>
@@ -255,7 +312,7 @@ const CompanyDashboard = () => {
           </div>
         </div>
       </div>
-      <RecentApplication />
+      <RecentApplication applicationList={details.recentApplicants} fetchData={fetchAll} />
     </>
   )
 }

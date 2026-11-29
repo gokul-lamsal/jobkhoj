@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { FiLogOut } from 'react-icons/fi'
 import AdminCompanyTopBar from './AdminCompanyTopBar'
 import { AuthContext } from '../../context/AuthContext'
+import { toast } from 'react-toastify'
 
 
 
@@ -13,9 +14,13 @@ const AdminCompanyLayout = ({
     onLogout,
 }) => {
       const {logout} = useContext(AuthContext)
+      const handleLogout = () => {
+        logout()
+        toast.success("Logged out successfully.", { toastId: "logout-success" })
+      }
     return (
-        <div className='flex min-h-screen bg-page'>
-            <div className='sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r-2 border-slate-200/70 bg-white'>
+        <div className='flex h-screen overflow-hidden bg-page'>
+            <div className='flex h-full w-64 shrink-0 flex-col border-r-2 border-slate-200/70 bg-white'>
                 <Link to={logoTo} className='flex h-19 shrink-0 items-center border-b-2 border-slate-200/70 px-6'>
                     <h1 className='text-2xl font-bold'>
                         <span>Job </span>
@@ -54,7 +59,7 @@ const AdminCompanyLayout = ({
                 <div className='shrink-0 border-t-2 border-slate-200/70 px-4 py-5'>
                     <button
                         type='button'
-                        onClick={logout}
+                        onClick={handleLogout}
                         className='flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-gray-600 transition-colors duration-200 hover:bg-slate-50 hover:text-gray-900 cursor-pointer'
                     >
                         <FiLogOut size={18} className='shrink-0' />
@@ -63,7 +68,7 @@ const AdminCompanyLayout = ({
                 </div>
             </div>
 
-            <div className='flex min-w-0 flex-1 flex-col'>
+            <div className='flex min-w-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]'>
                 <AdminCompanyTopBar profile={profile} />
                 <main className='px-8 py-6'>
                     <Outlet />

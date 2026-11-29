@@ -1,17 +1,23 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { HiMagnifyingGlass } from "react-icons/hi2";
 import Badge from "../../components/global/Badge";
 import {
   badgeType,
+  formattedDate,
+  getInitials,
   gradients,
   statusBadge,
 } from "../../components/helpers/ColorAndBadge";
 import { Link } from "react-router-dom";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Button from "../../components/global/Button";
-import { FiEdit3, FiUsers } from "react-icons/fi";
 import { FaRegEye } from "react-icons/fa";
 import Pagination from "../../components/global/Pagination";
+import api from "../../components/api/api";
+import ErrorLoader from "../../components/helpers/ErrorLoader";
+import Loader from "../../components/helpers/Loader";
+import { toast } from "react-toastify";
+import { modal } from "../../components/helpers/Modal";
 
 const AdminJobList = () => {
   const [jobInfo, setJobInfo] = useState([
@@ -86,38 +92,48 @@ const AdminJobList = () => {
       applicants: "3 applicants",
     },
   ]);
-  const [currentStatus, setCurrentStatus] = useState("All");
-  const stats = [
-    {
-      label: "Active jobs",
-      value: 4,
-      textColor: "text-green-400",
-      color: "text-purple-600",
-      bg: "bg-purple-200",
-    },
-    {
-      label: "Total applicants",
-      value: 64,
-      textColor: "text-blue-400",
-      color: "text-blue-600",
-      bg: "bg-blue-200",
-    },
-    {
-      label: "Waiting for review",
-      value: 21,
-      textColor: "text-orange-400",
-      color: "text-orange-600",
-      bg: "bg-orange-200",
-    },
-  ];
+  const [jobList, setJobList] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const fetchData = async () => {
+    try {
+      const getJobs = await api.get("/api/admin/jobs?limit=10")
+      setJobList(getJobs.data.data);
+      console.log(getJobs.data.data, "Admin jobs");
 
+    } catch (err) {
+
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchData();
+  }, []);
+  if (loading) return <Loader />;
+  if (!jobList) return <ErrorLoader />;
+  const handleDelete = async (id) => {
+    try {
+      await api.delete(`/api/admin/jobs/${id}`)
+      toast.success("Job deleted")
+      fetchData()
+    } catch (err) {
+      toast.error("Something went wrong")
+    }
+  }
+  const deleteJob = (id) => {
+    modal.negative(
+      "Delete this job?",
+      "This permanently removes the job and all its data. This can't be undone.",
+      () => handleDelete(id)
+    )
+  }
   return (
     <div>
       <div>
         <h1 className="font-bold text-2xl">Jobs</h1>
         <p className="text-sm text-gray-400">
           Remove jobs that breaks the rules. Deleting also removes their
-          applications.
+          applicants.
         </p>
       </div>
       <div className="border  mt-4 flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-t-2xl">
@@ -154,47 +170,47 @@ const AdminJobList = () => {
             </tr>
           </thead>
           <tbody className="bg-white">
-            {jobInfo.map((job) => {
+            {jobList.map(({ company, id, isActive, location, salary, type, title, createdAt }) => {
               return (
-                <tr key={job.id}>
+                <tr key={id}>
                   <td className=" py-4.5 px-5 font-semibold">
                     <div className="flex gap-3 items-center">
                       <div
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.accentColor]}`}
+                        className={`h-11 w-11 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[type]}`}
                       >
-                        {job.initials}
+                        {getInitials(company.name)}
                       </div>
                       <div className="flex flex-col ">
-                        <h3 className="font-bold -mt-0.5 ">{job.title}</h3>
+                        <h3 className="font-bold -mt-0.5 ">{title}</h3>
                         <span className=" text-[13px]  -mt-0.5 font-semibold text-gray-400">
-                          {job.company}
+                          {company.name}
                         </span>
                       </div>
                     </div>
                   </td>
                   <td>
                     <Badge
-                      type={badgeType[job.jobType.toLowerCase()]}
-                      text={job.jobType}
+                      type={badgeType[type]}
+                      text={type}
                     />
                   </td>
                   <td className=" py-4.5 px-5  text-gray-500">
-                    {job.location}
+                    {location}
                   </td>
-                  <td className=" py-4.5 px-5 ">{job.salary}</td>
+                  <td className=" py-4.5 px-5 ">{salary}</td>
                   <td className=" py-4.5 px-5 font-semibold">
                     {
                       <Badge
-                        type={statusBadge[job.status.toLowerCase()]}
-                        text={"● " + job.status}
+                        type={statusBadge[isActive ? "active" : "closed"]}
+                        text={"● " + (isActive ? "active" : "closed")}
                       />
                     }
                   </td>
-                  <td className=" py-4.5 px-5 ">{job.postedAt}</td>
+                  <td className=" py-4.5 px-5 ">{formattedDate(createdAt)}</td>
 
                   <td className="flex justify-center items-center  gap-2 py-4.5 px-5 font-semibold">
                     <div className="h-10 w-14">
-                      <Link to={`/browse/${job.id}`}>
+                      <Link to={`/browse/${id}`}>
                         <Button
                           type="button"
                           text={
@@ -207,11 +223,11 @@ const AdminJobList = () => {
                         />
                       </Link>
                     </div>
-                    <div className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100">
-                      <button className="text-red-600 hover:cursor-pointer">
+                    <button onClick={()=>deleteJob(id)} className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100">
+                      <span className="text-red-600 hover:cursor-pointer">
                         <RiDeleteBinLine size={20} />
-                      </button>
-                    </div>
+                      </span>
+                    </button>
                   </td>
                 </tr>
               );

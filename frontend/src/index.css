@@ -103,3 +103,9 @@ section {
 .badge-search {
   @apply bg-black/10 border border-slate-300/80 text-primary
 }
+.react-dropdown-select .react-dropdown-select-option {
+  @apply   !text-gray-600 !text-nowrap !text-[14px] !rounded-lg !px-3 !py-0.5 !cursor-pointer !bg-blue-200/30;
+}
+.react-dropdown-select{
+  @apply border-2! border-gray-300! bg-white! outline-0! shadow-none!
+}

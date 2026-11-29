@@ -1,7 +1,9 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { FiBell, FiBriefcase, FiGrid, FiPlus } from 'react-icons/fi'
 import { LuBuilding } from 'react-icons/lu'
 import AdminCompanyLayout from '../AdminCompanyShared/AdminCompanyLayout'
+import api from '../api/api'
+import { getInitials } from '../helpers/ColorAndBadge'
 
 const navGroups = [
     {
@@ -21,13 +23,34 @@ const navGroups = [
     // },
 ]
 
-const profile = {
-    initials: 'RS',
-    name: 'Jhon doe',
-    subtitle: 'TechCorp Pvt Ltd',
-}
+
 
 const CompanyLayout = () => {
+    const [profile, setProfile] = useState({
+        initials: 'RS',
+        name: '...',
+        subtitle: '...',
+    })
+    useEffect(() => {
+        const fetchCompany = async () => {
+            try {
+                const res = await api.get("/api/companies/my");
+
+                const profileData = res.data.data
+                const tempProfileData = {
+                    initials: getInitials(profileData.name),
+                    name: profileData.name,
+                    subtitle: profileData.user.email
+                }
+                setProfile(tempProfileData)
+
+            } catch (err) {
+
+            } finally {
+            }
+        };
+        fetchCompany();
+    }, []);
     return (
         <AdminCompanyLayout
             logoTo='/employer'

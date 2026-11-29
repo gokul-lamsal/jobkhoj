@@ -3,14 +3,16 @@ import { MdErrorOutline } from "react-icons/md";
 import {  useNavigate } from "react-router-dom";
 
 const ErrorLoader = ({
+  title,
   message = "Something went wrong. Please try again later.",
-  redirectTo="/",
+  redirectTo=0,
   btnText = "Try again"
 }) => {
     const navigate = useNavigate()
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-3 text-center">
       <MdErrorOutline className="text-5xl text-red-500" />
+      {title && <h2 className="text-lg font-bold text-gray-800">{title}</h2>}
       <p className="text-sm font-medium text-gray-500">{message}</p>
       <button
         onClick={() => {
