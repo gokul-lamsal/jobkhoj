@@ -1,19 +1,25 @@
-import { useContext, useState } from "react";
-import { badgeType, gradients } from "../../components/helpers/ColorAndBadge";
+import { useContext, useEffect, useState } from "react";
+import {
+  badgeType,
+  formattedDate,
+  getInitials,
+  gradients,
+} from "../../components/helpers/ColorAndBadge";
 import { FaRegBookmark } from "react-icons/fa";
 import Badge from "../../components/global/Badge";
 import { MdEventNote, MdOutlineLocationOn } from "react-icons/md";
 import { FiBriefcase, FiDollarSign } from "react-icons/fi";
 import { CiClock2 } from "react-icons/ci";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Button from "../../components/global/Button";
 import { LuUsers } from "react-icons/lu";
 import CompanyCard from "../../components/helpers/CompanyCard";
 import SeekerApplyPopup from "./SeekerApplyPopup";
 import { AuthContext } from "../../context/AuthContext";
+import api from "../../components/api/api";
+import Loader from "../../components/helpers/Loader";
+import Tag from "../../components/global/Tag";
 const SeekerJobPage = () => {
-
-
   const onlyUrl = (url) => {
     const splitUrl = url.split("https://");
     if (splitUrl.length < 2) return url;
@@ -78,8 +84,34 @@ const SeekerJobPage = () => {
       },
     ],
   });
+  const [jobInfos, setJobInfos] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [moreJobs, setMorejobs] = useState(null);
+
   const [openSeekerPopup, setSeekerPopup] = useState(false);
-  const { token, user } = useContext(AuthContext)
+  const { token, user } = useContext(AuthContext);
+  const { id } = useParams();
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await api.get(`/api/jobs/${id}`);
+        const getJobs = await api.get(
+          `/api/companies/${res.data.data.companyId}`,
+        );
+        setJobInfos(res.data.data);
+        const onlyJobs = getJobs.data.data.jobs;
+        const filterJobs = onlyJobs.filter((e) => e.id != id);
+        setMorejobs(filterJobs);
+        console.log(filterJobs);
+      } catch (err) {
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [id]);
+  if (loading) return <Loader />;
+
   const checkUser = () => {
     return user && (user.role === "SEEKER")
   }
@@ -87,39 +119,38 @@ const SeekerJobPage = () => {
     if (checkUser()) {
       setSeekerPopup((prev) => !prev);
     } else {
-      return alert("Not allowed, please login")
+      return alert("Not allowed, please login");
     }
   };
   const saveJob = () => {
-    if (!checkUser()) return alert("Not allowed, please login")
-  }
+    if (!checkUser()) return alert("Not allowed, please login");
+  };
   return (
     <main>
       {openSeekerPopup && <SeekerApplyPopup setSeekerPopup={setSeekerPopup} />}
 
       <section className="flex gap-5">
-
-        <div className=" flex flex-col gap-4 my-4 py-6">
+        <div className=" flex flex-col gap-4 my-4 py-6 w-[75%]">
           <div className="flex flex-col gap-5 border-2 rounded-xl px-5 py-5 border-gray-200 bg-white cursor-pointer">
             {/* Header */}
             <div className="flex justify-between items-start gap-4">
               <div className="flex gap-4">
                 <div className="h-12 w-12 shrink-0 rounded-xl text-white flex items-center justify-center font-bold text-lg bg-purple-700">
-                  {jobInfo.company.initials}
+                  {getInitials(jobInfos.title)}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <h3 className="font-bold text-xl leading-tight text-gray-900">
-                    {jobInfo.title}
+                    {jobInfos.title}
                   </h3>
                   <span className="text-sm font-medium text-gray-500">
-                    {jobInfo.company.name}
+                    {jobInfos.company.name}
                   </span>
                 </div>
               </div>
               <div className="shrink-0">
                 <Badge
-                  type={badgeType[jobInfo.jobType.toLowerCase()]}
-                  text={jobInfo.jobType}
+                  type={badgeType[jobInfos.type]}
+                  text={jobInfos.type}
                 />
               </div>
             </div>
@@ -128,15 +159,15 @@ const SeekerJobPage = () => {
             <div className="text-gray-500 flex flex-wrap text-sm gap-x-5 gap-y-2 pl-16 items-center">
               <div className="flex items-center gap-1">
                 <MdOutlineLocationOn size={16} className="text-gray-400" />
-                <span>{jobInfo.location}</span>
+                <span>{jobInfos.location}</span>
               </div>
               <div className="flex items-center gap-1">
                 <FiDollarSign size={16} className="text-gray-400" />
-                <span>{jobInfo.salary}</span>
+                <span>{jobInfos.salary}</span>
               </div>
               <div className="flex items-center gap-1">
                 <CiClock2 size={16} className="text-gray-400" />
-                <span>{`Apply before ${jobInfo.applyBefore}`}</span>
+                <span>{`Apply before ${formattedDate(jobInfos.deadline)}`}</span>
               </div>
             </div>
 
@@ -169,25 +200,8 @@ const SeekerJobPage = () => {
                 About the role
               </h2>
               <p className="text-sm leading-relaxed text-gray-600">
-                {jobInfo.about}
+                {jobInfos.description}
               </p>
-            </div>
-
-            {/* Responsibilities */}
-            <div className="flex flex-col gap-3">
-              <h2 className="font-bold text-lg text-gray-900">
-                What you will do
-              </h2>
-              <ul className="list-disc pl-5 flex flex-col gap-2.5 marker:text-gray-400">
-                {jobInfo.responsibilities.map((task, i) => (
-                  <li
-                    key={i}
-                    className="text-sm leading-relaxed text-gray-600 pl-1"
-                  >
-                    {task}
-                  </li>
-                ))}
-              </ul>
             </div>
 
             {/* Skills */}
@@ -197,7 +211,7 @@ const SeekerJobPage = () => {
               </h2>
               <div className="flex flex-wrap gap-2">
                 {jobInfo.requiredSkills.map((skill, i) => (
-                  <Badge key={i} type="search" text={skill} />
+                  <Tag tag={skill} />
                 ))}
               </div>
             </div>
@@ -213,7 +227,7 @@ const SeekerJobPage = () => {
                 <MdEventNote size={18} className="text-gray-400" /> Posted
               </span>
               <span className="text-sm font-semibold text-gray-900">
-                {jobInfo.postedAt}
+                {formattedDate(jobInfos.createdAt)}
               </span>
             </div>
 
@@ -222,7 +236,7 @@ const SeekerJobPage = () => {
                 <CiClock2 size={18} className="text-gray-400" /> Apply before
               </span>
               <span className="text-sm font-semibold text-gray-900">
-                {jobInfo.applyBefore}
+                {formattedDate(jobInfos.deadline)}
               </span>
             </div>
 
@@ -231,8 +245,8 @@ const SeekerJobPage = () => {
                 <FiBriefcase size={18} className="text-gray-400" /> Job type
               </span>
               <Badge
-                type={badgeType[jobInfo.jobType.toLowerCase()]}
-                text={jobInfo.jobType}
+                type={badgeType[jobInfos.type]}
+                text={jobInfos.type}
               />
             </div>
 
@@ -241,7 +255,7 @@ const SeekerJobPage = () => {
                 <FiDollarSign size={18} className="text-gray-400" /> Salary
               </span>
               <span className="text-sm font-semibold text-gray-900">
-                {jobInfo.salary}
+                {jobInfos.salary}
               </span>
             </div>
 
@@ -250,21 +264,21 @@ const SeekerJobPage = () => {
                 <LuUsers size={18} className="text-gray-400" /> Applicants
               </span>
               <span className="text-sm font-semibold text-gray-900">
-                {jobInfo.applicants}
+                {jobInfos._count.applications}
               </span>
             </div>
           </div>
 
           <CompanyCard
             isBrowse={true}
-            id={jobInfo.company.id}
-            companyLink='/seeker/company/{id}'
+            id={jobInfos.company.id}
+            companyLink="/seeker/company/{id}"
             accentColor={"purple"}
-            name={jobInfo.company.name}
-            initials={jobInfo.company.initials}
-            location={jobInfo.company.location}
-            description={jobInfo.company.description}
-            website={jobInfo.company.website}
+            name={jobInfos.company.name}
+            initials={getInitials(jobInfos.company.name)}
+            location={jobInfos.company.location}
+            description={jobInfos.company.description}
+            website={jobInfos.company.website}
           />
 
           {/* More from this company */}
@@ -272,28 +286,28 @@ const SeekerJobPage = () => {
             <h2 className="font-bold text-lg text-gray-900">
               More from this company
             </h2>
-            {jobInfo.moreFromCompany.map((moreJobs) => (
-              <Link key={moreJobs.id} to={`/seeker/browse/${moreJobs.id}`}>
+            {moreJobs.map((j) => (
+              <Link key={j.id} to={`/seeker/browse/${j.id}`}>
                 <div className="flex gap-3 justify-between items-center hover:scale-105 transition-all duration-200">
                   <div className="flex gap-3 items-center min-w-0">
                     <div
-                      className={`h-12 w-12 shrink-0 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[moreJobs.accentColor]}`}
+                      className={`h-12 w-12 shrink-0 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[j.type]}`}
                     >
-                      {moreJobs.initials}
+                      {getInitials(j.title)}
                     </div>
                     <div className="flex flex-col gap-0.5 min-w-0">
                       <h3 className="font-semibold text-base text-gray-900 truncate">
-                        {moreJobs.title}
+                        {j.title}
                       </h3>
                       <span className="text-xs font-medium text-gray-500">
-                        {moreJobs.company}
+                        {j.company}
                       </span>
                     </div>
                   </div>
                   <div className="shrink-0">
                     <Badge
-                      type={badgeType[moreJobs.jobType.toLowerCase()]}
-                      text={moreJobs.jobType}
+                      type={badgeType[j.type]}
+                      text={j.type}
                     />
                   </div>
                 </div>
@@ -302,7 +316,6 @@ const SeekerJobPage = () => {
           </div>
         </div>
       </section>
-
     </main>
   );
 };

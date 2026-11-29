@@ -1,69 +1,34 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import CompanyCard from '../../components/helpers/CompanyCard';
+import Loader from '../../components/helpers/Loader';
+import api from '../../components/api/api';
 
 const CompaniesPage = () => {
-  const companies = [
-    {
-      id: "comp_01",
-      name: "TechCorp Pvt Ltd",
-      initials: "TC",
-      slug: "techcorp-pvt-ltd",
-      accentColor: "indigo",
-      location: { city: "Lalitpur", country: "Nepal", isRemote: false },
-      description: "TechCorp Pvt Ltd is a leading industry player focusing on innovative solutions.",
-      website: "https://techcorp.com",
-    },
-    {
-      id: "comp_02",
-      name: "InnoLabs",
-      initials: "IL",
-      slug: "innolabs",
-      accentColor: "blue",
-      location: { city: "Kathmandu", country: "Nepal", isRemote: false },
-      description: "InnoLabs is a leading industry player focusing on innovative solutions.",
-      website: "https://innolabs.com",
-    },
-    {
-      id: "comp_03",
-      name: "Global Solutions",
-      initials: "GS",
-      slug: "global-solutions",
-      accentColor: "green",
-      location: { city: null, country: null, isRemote: true },
-      description: "Global Solutions is a leading industry player focusing on innovative solutions.",
-      website: "https://globalsolutions.com",
-    },
-    {
-      id: "comp_04",
-      name: "CloudNine Tech",
-      initials: "CN",
-      slug: "cloudnine-tech",
-      accentColor: "pink",
-      location: { city: "Pokhara", country: "Nepal", isRemote: false },
-      description: "CloudNine Tech is a leading industry player focusing on innovative solutions.",
-      website: "https://cloudnine.io",
-    },
-    {
-      id: "comp_05",
-      name: "Himalayan Data",
-      initials: "HD",
-      slug: "himalayan-data",
-      accentColor: "green",
-      location: { city: "Kathmandu", country: "Nepal", isRemote: false },
-      description: "Himalayan Data is a leading industry player focusing on innovative solutions.",
-      website: "https://himalayandata.com",
-    },
-    {
-      id: "comp_06",
-      name: "Pixel Studio",
-      initials: "PS",
-      slug: "pixel-studio",
-      accentColor: "pink",
-      location: { city: "Bhaktapur", country: "Nepal", isRemote: false },
-      description: "Pixel Studio is a leading industry player focusing on innovative solutions.",
-      website: "https://pixelstudio.co",
-    },
-  ];
+  const [companies,setCompanies] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const fetchData = async () =>{
+    try{
+
+      const res = await api.get("/api/companies");
+      console.log(res.data.data);
+      setCompanies(res.data.data);
+    }
+    catch (err){
+
+    }finally{
+
+      setLoading(false);
+    }
+  }
+  useEffect (()=>{
+    fetchData();
+  },[])
+  if (loading) return(
+    <main className="flex justify-center items-center">
+      <Loader />
+    </main>
+  ) 
+   
   return (
     <main className='min-h-fit'>
       <section className='py-8 '>
@@ -78,7 +43,7 @@ const CompaniesPage = () => {
           {
             companies.map((company) => {
               return (
-                <CompanyCard key={company.id} id={company.id} name={company.name} initials={company.initials} description={company.description} website={company.website} location={company.location} accentColor={company.accentColor} />
+                <CompanyCard key={company.id} id={company.id} name={company.name} initials={company.initials} description={company.description} website={company.website} location={company.location} accentColor={"indigo"} />
               )
             })
           }
