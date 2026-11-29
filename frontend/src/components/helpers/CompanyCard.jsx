@@ -1,5 +1,5 @@
 import React from 'react'
-import { gradients } from './ColorAndBadge'
+import { getInitials, gradients } from './ColorAndBadge'
 import { MdOutlineAddLocationAlt } from 'react-icons/md'
 import { FaLink } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
@@ -17,7 +17,7 @@ const CompanyCard = ({ id, name, initials, accentColor, location, description, w
         <div className='p-5 flex flex-col gap-4 border-2 border-gray-300 bg-white cursor-pointer hover:scale-105 hover:shadow shrink transition-all duration-200 ease-out max-h-65 rounded-2xl'>
             <div className='flex gap-3'>
                 <div className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[accentColor]}`} >
-                    {initials}
+                    {getInitials(name)}
                 </div>
                 <div className='flex flex-col'>
                     <h3 className='font-bold -mt-0.5 ml-0.5 text-lg'>{name}</h3>
@@ -25,11 +25,7 @@ const CompanyCard = ({ id, name, initials, accentColor, location, description, w
 
                         <MdOutlineAddLocationAlt size={16} />
                         <div>
-                            {location.isRemote ? <span>
-                                Remote
-                            </span> : <span>
-                                {location.city}, {location.country}
-                            </span>}
+                           {location}
                         </div>
                     </div>
                 </div>
