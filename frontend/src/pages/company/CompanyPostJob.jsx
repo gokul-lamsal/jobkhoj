@@ -337,7 +337,7 @@ function CompanyPostJob() {
                   companyInitials={getInitials(data.title)}
                   logoColor={data.logoColor}
                   location={data.location}
-                  salary={getFormattedSalary().replace("NPR","")}
+                  salary={data.salary}
                   type={selectedType || "internship"}
                   skills={data.skills}
                   postedAgo={"Just now"}

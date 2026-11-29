@@ -37,7 +37,15 @@ const ApplicantsCard = ({
             {initials}
           </div>
           <div className="flex flex-col gap-1">
-            <div className="text-xl font-bold">{name}</div>
+            <div className="flex items-center gap-2">
+              <div className='text-xl font-bold'>
+                {name}
+              </div>
+              <div className="text-[14px] text-gray-500">
+                ({appliedDate})
+
+              </div>
+            </div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
               <p className="flex items-center gap-1 text-gray-500">
                 <MdOutlineEmail />
@@ -56,7 +64,6 @@ const ApplicantsCard = ({
             type={statusBadge[status.toLowerCase()]}
             text={"● " + status}
           />
-          <p className="text-[14px] text-gray-500">Applied : {appliedDate}</p>
         </div>
       </div>
 
@@ -85,9 +92,8 @@ const ApplicantsCard = ({
 
         <div className="min-h-18 w-full rounded-xl border border-gray-200 bg-gray-100 px-4 py-3">
           <p
-            className={`whitespace-pre-line wrap-break-word leading-6 text-gray-600 ${
-              expanded ? "" : "line-clamp-2"
-            }`}
+            className={`whitespace-pre-line wrap-break-word leading-6 text-gray-600 ${expanded ? "" : "line-clamp-2"
+              }`}
           >
             {coverletter}
           </p>
@@ -96,7 +102,7 @@ const ApplicantsCard = ({
 
       {/* Actions */}
       <div className="mt-auto flex items-center justify-between gap-4">
-       {resumeUrl &&  <div className="h-10">
+        {resumeUrl && <div className="h-10">
           <Button
             type="button"
             text={

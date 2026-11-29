@@ -81,7 +81,7 @@ const SeekerJobPage = () => {
   const [openSeekerPopup, setSeekerPopup] = useState(false);
   const { token, user } = useContext(AuthContext)
   const checkUser = () => {
-    return user && (user.role === "seeker")
+    return user && (user.role === "SEEKER")
   }
   const openApply = () => {
     if (checkUser()) {
