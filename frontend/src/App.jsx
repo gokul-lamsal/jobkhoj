@@ -12,6 +12,7 @@ import PublicOnlyRoute from "./components/auth/PublicOnlyRoute";
 import ConfirmPage from "./pages/auth/ConfirmPage";
 import ErrorPage from "./pages/public/ErrorPage";
 import RoleProtectedRoute from "./components/auth/RoleProtectedRoute";
+import CompanyProfileGate from "./components/auth/CompanyProfileGate";
 import SeekerLayout from "./components/layout/SeekerLayout";
 import SeekerDashBoard from "./pages/seeker/SeekerDashBoard";
 import Browsepage from "./pages/public/Browsepage";
@@ -141,20 +142,25 @@ function App() {
           element: <CompanyLayout />,
           children: [
             {
-              path: "",
-              element: <CompanyDashboard />,
-            },
-            {
-              path: "jobs",
-              element: <CompanyJobs />,
-            },
-            {
-              path: "post-job",
-              element: <CompanyPostJob />,
-            },
-            {
-              path: "jobs/:id",
-              element: <CompanyApplicants />,
+              element: <CompanyProfileGate />,
+              children: [
+                {
+                  path: "",
+                  element: <CompanyDashboard />,
+                },
+                {
+                  path: "jobs",
+                  element: <CompanyJobs />,
+                },
+                {
+                  path: "post-job",
+                  element: <CompanyPostJob />,
+                },
+                {
+                  path: "jobs/:id",
+                  element: <CompanyApplicants />,
+                },
+              ],
             },
             {
               path: "profile",

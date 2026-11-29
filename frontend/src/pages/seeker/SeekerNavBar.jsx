@@ -3,7 +3,10 @@ import { Link, NavLink } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { FaChevronDown } from 'react-icons/fa6';
 import { FiBell } from 'react-icons/fi';
-
+import Button from "../../components/global/Button"
+import { IoGrid } from 'react-icons/io5';
+import { HiViewGrid } from 'react-icons/hi';
+import { BsFillGridFill } from 'react-icons/bs';
 
 
 
@@ -28,9 +31,9 @@ const LoginBtns = () => {
 }
 const SeekerProfile = ({ user }) => {
   const redirectProfile = {
-    "SEEKER": "/seeker/profile",
-    "COMPANY": "/employer/profile",
-    "ADMIN": "/admin",
+    "SEEKER": "/seeker/",
+    "COMPANY": "/employer/",
+    "ADMIN": "/admin/",
   }
   return (
     <>
@@ -48,14 +51,21 @@ const SeekerProfile = ({ user }) => {
         )
       }
       <Link to={redirectProfile[user.role]}>
+        <Button text={<>
+          <BsFillGridFill size={16} />
+          <span className='ml-2'>Dashboard</span>
+        </>} type='button' btnType='primary' classname={"shadow-lg! font-semibold"} />
+      </Link>
+      {/* Drop down profile button */}
+      <button>
         <div className='flex items-center justify-between gap-2  pr-1.5 pl-1 py-1 border border-gray-300  rounded-4xl cursor-pointer'>
-          <div className='p-2 w-10 h-full text-white font-bold bg-linear-to-r  from-fuchsia-600 to-purple-600 rounded-full flex justify-center items-center tracking-wider'>JD</div>
-          <div className='w-30 flex items-center text-center justify-center gap-4'>
-            <span className='text-lg tracking-wide capitalize'>jhon Doe</span>
+
+          <div className='p-2 w-10 h-full text-white font-bold bg-linear-to-r  from-fuchsia-600 to-purple-600 rounded-full flex justify-center items-center tracking-wider uppercase'>{user.email[0]}</div>
+          <div className='w-7 flex items-center text-center justify-center gap-4'>
             <span ><FaChevronDown size={14} /></span>
           </div>
         </div>
-      </Link>
+      </button>
     </>
   )
 }

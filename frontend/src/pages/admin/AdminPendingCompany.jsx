@@ -10,25 +10,25 @@ import { FiCheck, FiPhone, FiX } from "react-icons/fi";
 import { onlyUrl } from "../../components/helpers/CompanyCard";
 import { FaLink } from "react-icons/fa";
 import Pagination from "../../components/global/Pagination";
-import Modal from "../../components/helpers/Modal";
+import { modal } from "../../components/helpers/Modal";
 import Loader from "../../components/helpers/Loader";
 import ErrorLoader from "../../components/helpers/ErrorLoader";
 import api from "../../components/api/api";
 import { toast } from "react-toastify";
 
+const MAX_URL_LENGTH = 15;
+
+const shortUrl = (url) => {
+  const clean = onlyUrl(url ?? "");
+  return clean.length > MAX_URL_LENGTH
+    ? `${clean.slice(0, MAX_URL_LENGTH)}…`
+    : clean;
+};
+
 const AdminPendingCompany = () => {
 
   const [pendingCompanies, setPendingCompanies] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [btnLoading, setBtnLoading] = useState(false)
-  const [showModal, setShowModal] = useState({
-    show: false,
-    title: "",
-    message: "",
-    positive: true,
-    id: null,
-    action: null, // "approve" | "reject"
-  })
   const fetchData = async () => {
     try {
 
@@ -47,43 +47,37 @@ const AdminPendingCompany = () => {
   }, [])
   if (loading) return <Loader />
   if (!pendingCompanies) return <ErrorLoader />
-  const rejectCompany = (id) => {
-    setShowModal({
-      show: true,
-      title: "Reject startup job?",
-      message: "The company will not be able to post jobs. The owner will see the status as Rejected.",
-      positive: false,
-      id,
-      action: "reject",
-    })
-  }
-  const acceptCompany = (id) => {
-    setShowModal({
-      show: true,
-      title: "Accept startup job?",
-      message: "The company will  be able to post jobs. The owner will see the status as Accepted.",
-      positive: true,
-      id,
-      action: "approve",
-    })
-  }
-
-  // Runs when the modal's "Yes" button is clicked.
-  const handleConfirm = async () => {
-    const { id, action } = showModal
-    if (!id || !action) return
-
+  const handleApprove = async (id) => {
     try {
-      setBtnLoading(true)
-      await api.put(`/api/admin/companies/${id}/${action}`)
-      toast.success(action === "approve" ? "Approved company" : "Rejected company")
-      setShowModal((prev) => ({ ...prev, show: false }))
+      await api.put(`/api/admin/companies/${id}/approve`)
+      toast.success("Approved company")
       fetchData()
     } catch (err) {
       toast.error("Something went wrong")
-    } finally {
-      setBtnLoading(false)
     }
+  }
+  const handleReject = async (id) => {
+    try {
+      await api.put(`/api/admin/companies/${id}/reject`)
+      toast.success("Rejected company")
+      fetchData()
+    } catch (err) {
+      toast.error("Something went wrong")
+    }
+  }
+  const acceptCompany = (id) => {
+    modal.positive(
+      "Accept startup job?",
+      "The company will be able to post jobs. The owner will see the status as Accepted.",
+      () => handleApprove(id)
+    )
+  }
+  const rejectCompany = (id) => {
+    modal.negative(
+      "Reject startup job?",
+      "The company will not be able to post jobs. The owner will see the status as Rejected.",
+      () => handleReject(id)
+    )
   }
   return (
     <div>
@@ -138,10 +132,15 @@ const AdminPendingCompany = () => {
                     {company.location}
                   </td>
                   <td className=" py-4.5 px-5 ">
-                    <a href={company.website} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={company.website}
+                    >
                       <div className='text-purple-500 hover:underline flex items-center gap-1.5 text-[15px] font-semibold'>
-                        <FaLink />
-                        {onlyUrl(company.website)}
+                        <FaLink className="shrink-0" />
+                        {shortUrl(company.website)}
                       </div>
                     </a>
                   </td>
@@ -159,7 +158,6 @@ const AdminPendingCompany = () => {
                             </>
                           }
                           onClick={() => acceptCompany(company.id)}
-                          isLoading={btnLoading}
                           classname="inline-flex items-center justify-center gap-1.5 border border-emerald-200 bg-emerald-50! disabled:border-0 text-sm font-medium text-emerald-700! hover:border-emerald-300 hover:bg-emerald-100!"
                         />
                       </div>
@@ -173,8 +171,6 @@ const AdminPendingCompany = () => {
                             </>
                           }
                           onClick={() => rejectCompany(company.id)}
-                          isLoading={btnLoading}
-
                           classname="inline-flex items-center justify-center gap-1.5 border border-rose-200 bg-rose-50! disabled:border-0 text-sm font-medium text-rose-700! hover:border-rose-300 hover:bg-rose-100!"
                         />
                       </div>
@@ -199,17 +195,6 @@ const AdminPendingCompany = () => {
         }} />
 
       </div>
-      {
-        showModal.show &&
-        <Modal
-          title={showModal.title}
-          positive={showModal.positive}
-          message={showModal.message}
-          onAccept={handleConfirm}
-          isLoading={btnLoading}
-          close={() => setShowModal((prev) => ({ ...prev, show: false }))}
-        />
-      }
     </div>
   );
 };

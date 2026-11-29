@@ -1,3 +1,5 @@
+import { formatDistanceToNow } from "date-fns";
+
 export const gradients = {
   indigo: "from-indigo-600 to-indigo-900",
   blue: "from-blue-600 to-blue-900",
@@ -5,6 +7,13 @@ export const gradients = {
   purple: "from-purple-600 to-purple-900",
   pink: "from-pink-700 to-purple-900",
   green: "from-green-700 to-green-900",
+  SEEKER: "from-purple-600 to-purple-900",
+  COMPANY: "from-blue-600 to-blue-900",
+  ADMIN: "from-orange-300 to-orange-700",
+   PART_TIME: "from-amber-500 to-orange-700",
+  FULL_TIME: "from-blue-600 to-blue-900",
+  INTERNSHIP: "from-indigo-600 to-indigo-900",
+  CONTRACT: "from-emerald-600 to-emerald-900",
 };
 
 export const badgeType = {
@@ -24,6 +33,7 @@ export const roleType = {
 };
 export const statusBadge = {
   accepted: "success",
+  approved: "success",
   rejected: "danger",
   pending: "warning",
   active: "success",
@@ -31,14 +41,10 @@ export const statusBadge = {
 };
 
 export const formattedDate = (deadline) => {
-  return new Date(deadline).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDistanceToNow(new Date(deadline), { addSuffix: true })
 };
 export const getInitials = (title) => {
-  if (!title || !title.trim()) return "FD";
+  if (!title || !title.trim()) return "DO";
 
   const words = title.trim().split(/\s+/);
 

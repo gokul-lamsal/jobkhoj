@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useState } from "react";
 
 const AuthContext = createContext();
 
@@ -11,7 +11,6 @@ const AuthContextProvider = ({ children }) => {
     return localStorage.getItem("token") || "";
   });
 
-  const [profile, setProfile] = useState(null)
   const login = (user, token) => {
     if (!user || !token) return
     localStorage.setItem("token", token);
@@ -28,7 +27,7 @@ const AuthContextProvider = ({ children }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, profile }}>
+    <AuthContext.Provider value={{ user, token, login, logout,  }}>
       {children}
     </AuthContext.Provider>
   );

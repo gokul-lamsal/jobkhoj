@@ -19,58 +19,47 @@ import { FiEdit3 } from "react-icons/fi";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Pagination from "../../components/global/Pagination";
 import Loader from "../../components/helpers/Loader";
-import ErrorLoader from "../../components/helpers/ErrorLoader";
 import api from "../../components/api/api";
+import { modal } from "../../components/helpers/Modal";
+import { toast } from "react-toastify";
 
 const CompanyJobs = () => {
-  const [jobInfo, setJobInfo] = useState(null);
+  const [jobInfo, setJobInfo] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [currentStatus, setCurrentStatus] = useState("All");
-
+  const fetchData = async () => {
+    try {
+      const res = await api.get("/api/jobs/my");
+      setJobInfo(res.data.data);
+    } catch (err) {
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await api.get("/api/jobs/my");
-        // console.log(res.data.data);
-        setJobInfo(res.data.data);
-      } catch (err) {
-      } finally {
-        setLoading(false);
-      }
-    };
+
     fetchData();
   }, []);
 
   if (loading) return <Loader />;
-  if (!jobInfo) return <ErrorLoader  message="Please create your profile first." btnText="Create Profile" redirectTo="/employer/profile"/>;
-  const stats = [
-    {
-      label: "Active jobs",
-      value: 4,
-      textColor: "text-green-400",
-      Icon: PiSuitcaseBold,
-      color: "text-purple-600",
-      bg: "bg-purple-200",
-    },
-    {
-      label: "Total applicants",
-      value: 64,
-      textColor: "text-blue-400",
-      Icon: FiUsers,
-      color: "text-blue-600",
-      bg: "bg-blue-200",
-    },
-    {
-      label: "Waiting for review",
-      value: 21,
-      textColor: "text-orange-400",
-      Icon: FiInbox,
-      color: "text-orange-600",
-      bg: "bg-orange-200",
-    },
-  ];
- 
+  const handleDelete = async (id) => {
+    try {
+      await api.delete(`/api/jobs/${id}`)
+      toast.success("Job deleted")
+      fetchData()
+    } catch (err) {
+      toast.error("Something went wrong")
+    }
+
+  }
+  const deleteJob = (id) => {
+    modal.negative(
+      "Close this Job?",
+      "Closing this job will stop accepting new applications.",
+      () => handleDelete(id)
+    )
+  }
   return (
     <div>
       <div className="flex justify-between">
@@ -176,8 +165,8 @@ const CompanyJobs = () => {
                   <td className=" py-4.5 px-5 font-semibold">
                     {
                       <Badge
-                        type={statusBadge[job.isActive ? "active":"closed"]}
-                        text={"● " + job.isActive ? "Active":"Closed"}
+                        type={statusBadge[job.isActive ? "active" : "closed"]}
+                        text={"● " + (job.isActive ? "Active" : "Closed")}
                       />
                     }
                   </td>
@@ -207,11 +196,11 @@ const CompanyJobs = () => {
                         className="text-gray-600"
                       />
                     </div>
-                    <div className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100">
-                      <button className="text-red-600 hover:cursor-pointer">
+                    <button className="h-10 w-14 rounded-xl hover:cursor-pointer flex justify-center items-center bg-red-100" onClick={() => deleteJob(job.id)}>
+                      <span className="text-red-600 hover:cursor-pointer" >
                         <RiDeleteBinLine size={20} />
-                      </button>
-                    </div>
+                      </span>
+                    </button>
                   </td>
                 </tr>
               );

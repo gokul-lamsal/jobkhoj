@@ -4,7 +4,7 @@ import {  useNavigate } from "react-router-dom";
 
 const ErrorLoader = ({
   message = "Something went wrong. Please try again later.",
-  redirectTo="/",
+  redirectTo=0,
   btnText = "Try again"
 }) => {
     const navigate = useNavigate()

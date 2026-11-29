@@ -12,77 +12,46 @@ import {
 import Button from '../../components/global/Button'
 import { StatsCard } from '../seeker/SeekerDashBoard'
 import { Link } from 'react-router-dom';
-import { gradients } from '../../components/helpers/ColorAndBadge';
+import { formattedDate, getInitials, gradients, roleType, statusBadge } from '../../components/helpers/ColorAndBadge';
 import Loader from '../../components/helpers/Loader';
 import ErrorLoader from '../../components/helpers/ErrorLoader';
 import api from '../../components/api/api';
+import Badge from '../../components/global/Badge';
 
 
 
 
 
 
-const pendingCompanies = [
-    {
-        name: 'StartUp Hub',
-        email: 'founder@startuphub.com',
-        location: 'Pokhara, Nepal',
-        initials: 'SH',
-        gradient: 'from-orange-400 to-amber-500',
-    },
-    {
-        name: 'CloudNine Tech',
-        email: 'hr@cloudnine.io',
-        location: 'Pokhara, Nepal',
-        initials: 'CN',
-        gradient: 'from-pink-500 to-rose-500',
-    },
-    {
-        name: 'Pixel Studio',
-        email: 'team@pixelstudio.co',
-        location: 'Bhaktapur, Nepal',
-        initials: 'PS',
-        gradient: 'from-fuchsia-500 to-pink-600',
-    },
-]
-const PendingCompaniesList = ({ name, email, location, initials, gradient }) => {
+
+const NewSignUps = ({ company, createdAt, email, profile, role }) => {
+    const status = company?.status?.toLowerCase() || "";
+    const isAdmin = role === "ADMIN";
+
+    const name = isAdmin
+        ? "Admin"
+        : company?.name || profile?.fullName;
+
     return (
-        <div key={email} className='flex  justify-between items-center '>
-            <div className='flex gap-3 items-center'>
-                <div className={`h-11 w-11 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-l ${gradient}`} >
-                    {initials}
+        <div key={email} className='flex   justify-between items-center '>
+            <div className='flex gap-3 items-center  w-65 '>
+                <div className={`h-11 w-11 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-l ${gradients[role]}`} >
+                    {getInitials(name)}
                 </div>
-                <div className='flex flex-col '>
+                <div className='flex flex-col  '>
                     <h3 className='font-bold -mt-0.5 '>{name}</h3>
-                    <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>{email} •  {location} </span>
+                    <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>{email} </span>
                 </div>
 
             </div>
-            <div className='flex gap-2'>
-                <div className="h-9 w-24">
-                    <Button
-                        type="button"
-                        text={
-                            <>
-                                <FiCheck size={16} />
-                                Accept
-                            </>
-                        }
-                        classname={"inline-flex items-center justify-center gap-1.5 border border-emerald-200 bg-emerald-50! text-sm font-medium text-emerald-700! hover:border-emerald-300 hover:bg-emerald-100!"}
-                    />
-                </div>
-                <div className="h-9 w-24">
-                    <Button
-                        type="button"
-                        text={
-                            <>
-                                <FiX size={16} />
-                                Reject
-                            </>
-                        }
-                        classname={"inline-flex items-center justify-center gap-1.5 border border-rose-200 bg-rose-50! text-sm font-medium text-rose-700! hover:border-rose-300 hover:bg-rose-100!"}
-                    />
-                </div>
+            <div className="flex w-30 gap-4 shrink-0 justify-start">
+                <Badge text={role} type={roleType[role.toLowerCase()]} />
+                {status && <Badge text={status} type={statusBadge[status]} />}
+
+            </div>
+            <div className="w-40 shrink-0 text-right text-sm text-slate-500">
+                {formattedDate(createdAt)}
+
             </div>
         </div>
     )
@@ -95,13 +64,16 @@ const getSegmentWidth = (part, total) => {
 }
 const AdminDashboard = () => {
     const [adminStats, setAdminStats] = useState(null)
+    const [latestUsers, setLatestUsers] = useState(null)
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-
                 const res = await api.get("/api/admin/stats")
+                const getUsers = await api.get("/api/admin/users?limit=5")
+
+                setLatestUsers(getUsers.data.data)
                 setAdminStats(res.data.data);
             } catch (err) {
 
@@ -201,20 +173,21 @@ const AdminDashboard = () => {
                 <div className='flex items-start justify-between gap-4'>
                     <div>
                         <h2 className='text-lg font-bold text-gray-900'>
-                            Companies waiting for approval
+                            New sign-ups
                         </h2>
                         <p className='text-sm text-gray-500'>
-                            Review and approve before they can post jobs.
+                            Latest usesr who joined the portal.
                         </p>
                     </div>
-                    <Link to={"pending-companies"} className='h-10 w-32 shrink-0'>
+                    <Link to={"users"} className='h-10 w-32 shrink-0'>
                         <Button type='button' text='View all >' btnType='secondary' />
                     </Link>
                 </div>
 
                 <div className='mt-5 flex flex-col gap-6 [&>div]:not-last:pb-4 divide-y-2 divide-gray-200 '>
-                    {pendingCompanies.map(({ name, email, location, initials, gradient }) => (
-                        <PendingCompaniesList name={name} email={email} location={location} initials={initials} gradient={gradient} />
+
+                    {latestUsers?.map(({ company, createdAt, email, profile, role }) => (
+                        <NewSignUps company={company} createdAt={createdAt} email={email} profile={profile} role={role} />
                     ))}
                 </div>
             </div>

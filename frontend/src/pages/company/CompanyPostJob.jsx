@@ -8,10 +8,11 @@ import PostedJobCard from "../../components/helpers/PostedJobCard";
 import { FaExclamationCircle } from "react-icons/fa";
 import Button from "../../components/global/Button";
 import Tag from "../../components/global/Tag";
-import ErrorLoader from "../../components/helpers/ErrorLoader";
 import Loader from "../../components/helpers/Loader";
 import api from "../../components/api/api";
 import { toast } from "react-toastify";
+import { getInitials } from "../../components/helpers/ColorAndBadge";
+import Select from "react-dropdown-select";
 
 function CompanyPostJob() {
   const init = {
@@ -19,9 +20,9 @@ function CompanyPostJob() {
     description: "",
     location: "",
     salary: "",
-    type: "INTERNSHIP",
-    skills: ["CSS", "JavaScript", "Tailwind"],
-    deadline: new Date().toISOString(),
+    type: "",
+    skills: [],
+    deadline: "",
   };
   const [data, setData] = useState(init);
   const [selectedType, setSelectedType] = useState(null);
@@ -37,8 +38,6 @@ function CompanyPostJob() {
     const fetchData = async () => {
       try {
         const res = await api.get(`/api/companies/my`);
-        console.log(res);
-
         setCompany(res.data.data);
       } catch (err) {
       } finally {
@@ -48,23 +47,41 @@ function CompanyPostJob() {
     fetchData();
   }, []);
   if (loading) return <Loader />;
-  if (!company) return <ErrorLoader />;
+  const SKILL_OPTIONS = [
+    { value: "HTML", label: "HTML" },
+    { value: "CSS", label: "CSS" },
+    { value: "JavaScript", label: "JavaScript" },
+    { value: "React", label: "React" },
+    { value: "Tailwind", label: "Tailwind" },
+    { value: "Node.js", label: "Node.js" },
+  ]
+
   const handleChange = (e) => {
     setData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
     }));
   };
-
+  const getFormattedSalary = () => {
+    return `NPR ${Number(salary.minSalary) / 1000}k - ${Number(salary.maxSalary) / 1000}k`;
+  }
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const finalData = `NPR ${Number(salary.minSalary) / 1000}k - ${Number(salary.maxSalary) / 1000}k`;
+    const finalSalary = getFormattedSalary()
     const tempData = {
       ...data,
-      salary: finalData,
+      salary: finalSalary,
       skills: data.skills.join(", "),
+      type: selectedType
     };
-    console.log(tempData);
+    const isValidated = () =>
+      Object.values(tempData).every(
+        (i) => (i !== null) && (i !== undefined) && (String(i).trim().length > 0)
+      );
+    if (!isValidated()) {
+      return toast.error("Please fill all the details.")
+    }
+
 
     try {
       setBtnLoading(true);
@@ -74,6 +91,11 @@ function CompanyPostJob() {
       toast.error("Please try again!");
     } finally {
       setData(init);
+      setSelectedType(null)
+      setSalary({
+        minSalary: "",
+        maxSalary: "",
+      })
       setBtnLoading(false);
     }
   };
@@ -267,23 +289,18 @@ function CompanyPostJob() {
                 </div>
               </div>
               <div>
-                <h1 className="font-semibold">Required skills</h1>
-                <div className="flex items-center gap-2.5 mt-2">
-                  {data.skills.map((s, i) => {
-                    return <Tag key={s} tag={s} />;
-                  })}
-                  <button>
-                    <Badge
-                      text={
-                        <>
-                          <FiPlus size={16} />
-                          Add skill
-                        </>
-                      }
-                      type="add"
-                    />
-                  </button>
-                </div>
+                <h1 className="font-semibold mb-3">Required skills</h1>
+
+
+                <Select
+                  options={SKILL_OPTIONS}
+                  multi
+                  searchable
+                  onChange={(values) => setData(prev => ({ ...prev, skills: values.map(e => e.value) }))}
+                  dropdownHeight="300px"
+                  dropdownPosition="bottom"
+                  direction="ltr"
+                />
               </div>
             </div>
           </div>
@@ -316,14 +333,14 @@ function CompanyPostJob() {
               {data && (
                 <PostedJobCard
                   title={data.title}
-                  company={company.name}
-                  companyInitials={"FD"}
+                  company={company?.name}
+                  companyInitials={getInitials(data.title)}
                   logoColor={data.logoColor}
                   location={data.location}
-                  salary={data.salary}
+                  salary={getFormattedSalary().replace("NPR","")}
                   type={selectedType || "internship"}
                   skills={data.skills}
-                  postedAgo={data.postedAgo}
+                  postedAgo={"Just now"}
                   bookmarked={data.bookmarked}
                 />
               )}

@@ -41,6 +41,7 @@ const LoginPage = () => {
     }
   };
   useEffect(() => {
+    if (toast.isActive("logout-success")) return;
     if (location.state?.ProtectedLogin) {
       toast.info("Please login to access this page.", {
         toastId: "Required login",

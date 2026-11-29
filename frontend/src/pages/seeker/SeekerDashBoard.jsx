@@ -16,6 +16,7 @@ import Badge from "../../components/global/Badge";
 import { LuBuilding, LuUserRound } from "react-icons/lu";
 import { SeekerResume } from "./SeekerProfile";
 import { AuthContext } from "../../context/AuthContext";
+import { toast } from "react-toastify";
 
 export const StatsCard = ({
   bg = "",
@@ -47,6 +48,10 @@ function SeekerDashBoard() {
     return splitUrl[splitUrl.length - 1];
   };
   const { logout } = useContext(AuthContext)
+  const handleLogout = () => {
+    logout()
+    toast.success("Logged out successfully.", { toastId: "logout-success" })
+  }
 
   const [jobInfo, setJobInfo] = useState({
     jobs: [
@@ -430,7 +435,7 @@ function SeekerDashBoard() {
                 </div>
               </div>
             </Link>
-            <button onClick={logout}>
+            <button onClick={handleLogout}>
               <div className="flex items-center border cursor-pointer border-gray-300 rounded-xl px-3 py-4 gap-4">
                 <span className="inline-flex p-2 rounded-lg bg-red-200">
                   <MdLogout size={20} color="red" />
