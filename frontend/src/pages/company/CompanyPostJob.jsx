@@ -62,9 +62,7 @@ function CompanyPostJob() {
       [e.target.name]: e.target.value,
     }));
   };
-  const getFormattedSalary = () => {
-    return
-  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const finalSalary =  `NPR ${salary.minSalary} - ${salary.maxSalary }`;
@@ -306,9 +304,6 @@ function CompanyPostJob() {
           </div>
           <div className="bg-white flex gap-4 p-2 ml-auto">
             <div>
-              <Button btnType="secondary" text={"Save as draft"} />
-            </div>
-            <div>
               <Button
                 isLoading={btnloading}
                 text={
@@ -337,7 +332,7 @@ function CompanyPostJob() {
                   companyInitials={getInitials(data.title)}
                   logoColor={data.logoColor}
                   location={data.location}
-                  salary={getFormattedSalary().replace("NPR","")}
+                  salary={`NPR ${salary.minSalary} - ${salary.maxSalary }`}
                   type={selectedType || "internship"}
                   skills={data.skills}
                   postedAgo={"Just now"}
