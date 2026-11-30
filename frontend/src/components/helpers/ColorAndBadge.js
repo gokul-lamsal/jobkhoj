@@ -59,5 +59,12 @@ export const getInitials = (title) => {
   return words[0].slice(0, 2).toUpperCase();
 };
 
-const gradientList = Object.values(gradients);
 
+export const SKILL_OPTIONS = [
+    { value: "HTML", label: "HTML" },
+    { value: "CSS", label: "CSS" },
+    { value: "JavaScript", label: "JavaScript" },
+    { value: "React", label: "React" },
+    { value: "Tailwind", label: "Tailwind" },
+    { value: "Node.js", label: "Node.js" },
+  ]

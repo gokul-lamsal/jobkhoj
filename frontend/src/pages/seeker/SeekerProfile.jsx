@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Badge from "../../components/global/Badge";
 import { FiUser, FiPhone, FiPlus } from "react-icons/fi";
 import { IoLocationOutline } from "react-icons/io5";
@@ -6,10 +6,49 @@ import { FaRegFile } from "react-icons/fa";
 import Button from "../../components/global/Button";
 import { LuEye } from "react-icons/lu";
 import { FiUpload } from "react-icons/fi";
+import Loader from '../../components/helpers/Loader'
+import api from "../../components/api/api";
+import ErrorLoader from "../../components/helpers/ErrorLoader";
+import { getInitials, SKILL_OPTIONS } from "../../components/helpers/ColorAndBadge";
+import { AuthContext } from "../../context/AuthContext";
+import { toast } from "react-toastify";
+import Select from "react-dropdown-select";
+import { MdOutlineFileDownload } from "react-icons/md";
 
 
-export const SeekerResume = () => {
-  const [file, setFile] = useState(null)
+export const SeekerResume = ({ resume }) => {
+const redirectUrl = import.meta.env.VITE_API_URL + (resume || "")
+
+
+
+  const handleResumeUpload = async (e) => {
+    const f = e.target.files[0];
+
+    if (!f) return;
+
+    const allowedTypes = [
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ];
+
+    if (!allowedTypes.includes(f.type)) {
+      alert("Only PDF and DOC files are allowed");
+      e.target.value = "";
+      return;
+    }
+    const formData = new FormData();
+    formData.append("resume", f);
+    try {
+      const res = await api.post("/api/users/profile/resume", formData);
+      console.log("resume", res);
+
+      toast.success("Resume uploaded");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Upload failed");
+    }
+    setFile(f)
+  }
   return (
     <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 flex flex-col justify-center gap-3 w-[25rem]">
       <div>
@@ -23,18 +62,23 @@ export const SeekerResume = () => {
         </div>
         <label className="text-[12px] cursor-pointer">
           <p className="text-sm font-medium text-slate-900 truncate">
-            {file ? file.name : "No file chosen"}
+            {resume ? `Your-Resume.${resume.split(".").pop().toUpperCase()}` : "No file chosen"}
           </p>
-          <input onChange={(e) => setFile(e.target.files?.[0] ?? null)}  type="file" name="file" className="file:hidden hidden" id="resume-upload" />
+          <input accept=".pdf,.doc,.docx" onChange={handleResumeUpload} type="file" name="file" className="file:hidden hidden" id="resume-upload" />
           <p className="text-[12px] text-gray-400">240 KB. Uploaded 2 days ago</p>
         </label>
       </div>
 
-      <div className="flex w-full gap-2">
-        <Button type="button" btnType="secondary" text={<><LuEye className="mr-1" />
-          View</>} classname={"font-medium bg-white"} />
-        <Button type="button" btnType="secondary" text={<><FiUpload className="mr-1" />
-          Replace</>} classname={"font-medium bg-white"} />
+      <div className="grid grid-cols-2 gap-2">
+        <a href={redirectUrl} target="_blank" rel="noopener noreferrer">
+
+          <Button type="button" btnType="secondary" text={<><MdOutlineFileDownload className="mr-1" />
+            Download</>} classname={"font-medium bg-white"} />
+        </a>
+        <label htmlFor="resume-upload" className="cursor-pointer">
+          <Button type="button" btnType="secondary" text={<><FiUpload className="mr-1" />
+            Replace</>} classname={"font-medium bg-white pointer-events-none"} />
+        </label>
       </div>
 
       <div>
@@ -55,7 +99,70 @@ const SeekerProfile = () => {
     location: "Kathmandu, Nepal",
     skills: ["React", "Node js", "MySql", "Tailwind CSS"],
   };
+  const [Isloading, setIsLoading] = useState(true)
+  const [btnIsloading, setBtnIsLoading] = useState(false)
+  const [profile, setProfile] = useState(null)
+  const [resume, setResume] = useState(null)
+  const [skill, setSkill] = useState({
+    list: [],
+    current: []
+  })
+  const { user } = useContext(AuthContext)
+  const formatSkills = (skills) =>
+    skills.split(",").map(s => s.trim())
 
+  const applyProfileData = (data) => {
+    const { id, userId, createdAt, updatedAt, user, resumeUrl, skills, ...profileData } = data;
+    const currentSkills = formatSkills(skills);
+
+    setProfile(profileData);
+    setResume(resumeUrl);
+    setSkill(prev => ({
+      current: currentSkills,
+      list: [
+        ...SKILL_OPTIONS,
+        ...prev.list,
+        ...currentSkills.map(s => ({ value: s, label: s })),
+      ].filter((item, i, arr) => arr.findIndex(e => e.value === item.value) === i),
+    }));
+  };
+
+  const fetchData = async () => {
+    try {
+      const res = await api.get("/api/users/profile");
+      applyProfileData(res.data.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  useEffect(() => {
+
+    fetchData()
+  }, [])
+  if (Isloading) return <main className="flex items-center"><Loader /></main>
+  if (!profile) return <main className="flex items-center"><ErrorLoader message="Error occured" title={"idk what"} /></main>
+  const handleChange = (e) => {
+
+    setProfile(prev => ({ ...prev, [e.target.name]: e.target.value }))
+  }
+
+
+  const handleSubmit = async () => {
+    try {
+      setBtnIsLoading(true);
+      const payload = { ...profile, skills: skill.current.join(", ") };
+      const updateRes = await api.put("/api/users/profile", payload);
+      applyProfileData(updateRes.data.data);
+      toast.success("Profile updated.");
+    } catch (err) {
+      toast.error("Couldn't update profile.");
+    } finally {
+      setBtnIsLoading(false);
+    }
+  };
+  
   return (
     <main>
       <section>
@@ -69,32 +176,21 @@ const SeekerProfile = () => {
           <div className="flex flex-col gap-3">
             <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 flex flex-col items-center justify-center gap-3 w-[25rem]">
               <div className="p-2 w-30 h-30 text-white font-bold bg-linear-to-r  from-fuchsia-600 to-purple-600 rounded-full flex justify-center items-center tracking-wider text-3xl">
-                JD
+                {getInitials(profile.fullName)}
               </div>
-              <div className="flex flex-col justify-center items-center">
-                <p className="font-bold text-2xl">{profileDetails.name}</p>
+              <div className="flex flex-col justify-center items-center ">
+                <p className="font-bold text-2xl truncate max-w-[10ch]">{profile.fullName}</p>
                 <p className="text-[14px] text-gray-400">
-                  {profileDetails.email}
+                  {user.email}
                 </p>
               </div>
-              <div>
-                <Badge type="success" text="● Email verified" />
-              </div>
 
-              <div className="flex justify-between w-full">
-                <p className="text-[16px] text-gray-400">
-                  profile completeness
-                </p>
-                <p className="font-bold text-[16px]">80%</p>
-              </div>
 
-              <div className="w-full rounded-xl h-2 bg-gray-200">
-                <div className="bg-primary w-[80%] h-full rounded-xl"></div>
-              </div>
+              
             </div>
 
             <div>
-              <SeekerResume />
+              <SeekerResume resume={resume} />
             </div>
 
           </div>
@@ -102,14 +198,14 @@ const SeekerProfile = () => {
           <div className="grow flex flex-col gap-3">
             <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 flex flex-col justify-center gap-3">
               <h1 className="font-bold text-2xl">Personal information</h1>
-              <form action="">
+              <form >
                 <div className="w-full flex gap-5">
                   <div className="flex flex-col gap-2 w-[50%]">
                     <label htmlFor="name">Full name</label>
                     <div className=" w-full flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
                       <p><FiUser /></p>
 
-                      <input type="text" name="name" id="name" placeholder={profileDetails.name} className="outline-none w-full" />
+                      <input onChange={handleChange} type="text" name="fullName" id="name" placeholder={"Your name here"} value={profile.fullName} className="outline-none w-full" />
                     </div>
                   </div>
 
@@ -118,7 +214,7 @@ const SeekerProfile = () => {
                     <div className="flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
                       <p><FiPhone /></p>
 
-                      <input type="text" name="phone" id="phone" placeholder={profileDetails.phone} className="outline-none w-full" />
+                      <input onChange={handleChange} type="text" name="phone" id="phone" placeholder={profileDetails.phone} className="outline-none w-full" value={profile.phone} />
                     </div>
                   </div>
 
@@ -129,7 +225,7 @@ const SeekerProfile = () => {
                   <div className="flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
                     <p><IoLocationOutline /></p>
 
-                    <input type="text" name="location" id="location" placeholder={profileDetails.location} className="outline-none w-full" />
+                    <input onChange={handleChange} type="text" name="location" id="location" placeholder={"Your location here"} className="outline-none w-full" value={profile.location} />
                   </div>
                 </div>
 
@@ -137,7 +233,7 @@ const SeekerProfile = () => {
                   <label htmlFor="bio">Bio</label>
                   <div className="flex justify-center items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
 
-                    <textarea name="bio" id="bio" placeholder={profileDetails.bio} className="outline-none w-full h-[8rem] resize-none" />
+                    <textarea onChange={handleChange} name="bio" id="bio" placeholder={"Your bio here"} className="outline-none w-full h-[8rem] resize-none" value={profile.bio} />
                   </div>
                 </div>
                 <p className="text-[14px] text-gray-400 py-2">A short introduction shown to companies.</p>
@@ -148,18 +244,17 @@ const SeekerProfile = () => {
               <div>
                 <h1 className="font-bold text-2xl">Skills</h1>
               </div>
-              <div className="flex gap-2.5">
-                {
-                  profileDetails.skills.map((s, i) => {
-                    return <Badge text={s} key={i} type="primary" />
-                  })
-                }
-                <button>
-                  <Badge text={<>
-                    <FiPlus size={16} />
-                    Add skill
-                  </>} type="add" />
-                </button>
+              <div >
+                <Select
+                  options={skill.list}
+                  values={skill.list.filter(option => skill.current.includes(option.value))}
+                  multi
+                  searchable
+                  onChange={(values) => setSkill(prev => ({ ...prev, current: values.map(e => e.value) }))}
+                  dropdownHeight="300px"
+                  dropdownPosition="bottom"
+                  direction="ltr"
+                />
               </div>
               <div>
                 <p className="text-[12px] text-gray-400">used for job matching and shown in your applications.</p>
@@ -170,8 +265,7 @@ const SeekerProfile = () => {
         </div>
         <div className="flex justify-end items-center py-5">
           <div className="flex gap-2 h-[3rem] w-[18%]">
-            <Button type="button" btnType="secondary" text={"Cancel"} classname={"font-medium bg-white"} />
-            <Button type='button' text={"Save Profile"} />
+            <Button type='button' text={"Save Profile"} onClick={handleSubmit} isLoading={btnIsloading} />
           </div>
         </div>
       </section>
