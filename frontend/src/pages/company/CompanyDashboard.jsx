@@ -180,7 +180,6 @@ const CompanyDashboard = () => {
         },
         companyName: companyData.name
       }
-      console.log(jobObj);
 
       setDetails(jobObj)
     } catch (err) {

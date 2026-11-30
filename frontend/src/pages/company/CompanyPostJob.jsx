@@ -11,7 +11,7 @@ import Tag from "../../components/global/Tag";
 import Loader from "../../components/helpers/Loader";
 import api from "../../components/api/api";
 import { toast } from "react-toastify";
-import { getInitials } from "../../components/helpers/ColorAndBadge";
+import { getInitials, SKILL_OPTIONS } from "../../components/helpers/ColorAndBadge";
 import Select from "react-dropdown-select";
 
 function CompanyPostJob() {
@@ -47,14 +47,7 @@ function CompanyPostJob() {
     fetchData();
   }, []);
   if (loading) return <Loader />;
-  const SKILL_OPTIONS = [
-    { value: "HTML", label: "HTML" },
-    { value: "CSS", label: "CSS" },
-    { value: "JavaScript", label: "JavaScript" },
-    { value: "React", label: "React" },
-    { value: "Tailwind", label: "Tailwind" },
-    { value: "Node.js", label: "Node.js" },
-  ]
+  
 
   const handleChange = (e) => {
     setData((prev) => ({
