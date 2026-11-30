@@ -1,81 +1,45 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Badge from "../../components/global/Badge";
-import { badgeType, gradients, statusBadge } from "../../components/helpers/ColorAndBadge";
+import { badgeType, formattedDate, getInitials, gradients, statusBadge } from "../../components/helpers/ColorAndBadge";
 import Button from "../../components/global/Button";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { StatsCard } from "./SeekerDashBoard";
+import Loader from "../../components/helpers/Loader";
+import api from "../../components/api/api";
 
 function SeekerApplication() {
-  const [jobInfo, setJobInfo] = useState([
-    {
-      id: 1,
-      title: "Frontend Developer",
-      company: "TechCorp Pvt Ltd",
-      initials: "TC",
-      jobType: "Full time",
-      location: "Lalitpur, Nepal",
-      accentColor: "purple",
-      salary: "NPR 50k-70k",
-      appliedOn: "30 Nov 2026",
-      status: "pending",
-    },
-    {
-      id: 2,
-      title: "Full Stack Engineer",
-      company: "InnoLabs",
-      location: "Lalitpur, Nepal",
-      initials: "IL",
-      accentColor: "blue",
-      jobType: "Internship",
-      appliedOn: "05 Sep 2026",
-      status: "Accepted",
-    },
-    {
-      id: 3,
-      title: "UI/UX Designer",
-      company: "InnoLabs",
-      location: "Kathmandu, Nepal",
-      initials: "IL",
-      accentColor: "blue",
-      jobType: "Contract",
-      appliedOn: "08 Oct 2026",
-      status: "Pending",
-    },
-    {
-      id: 4,
-      title: "DevOps Intern",
-      company: "Global Solutions",
-      location: "Remote",
-      initials: "GS",
-      accentColor: "green",
-      jobType: "Internship",
-      postedAt: "2 days ago",
-      appliedOn: "29 Sep 2026",
-      status: "Rejected",
-    },
-    {
-      id: 5,
-      title: "Python Developer",
-      company: "Global Solutions",
-      initials: "GS",
-      accentColor: "green",
-      location: "Remote",
-      jobType: "Full time",
-      postedAt: "2 days ago",
-      appliedOn: "30 Nov 2026",
-      status: "Pending",
-    },
-  ]);
+  const {id} = useParams();
+  const [jobInfos,setJobInfos] = useState(null);
+  const [loading, setLoading] = useState(true);
+
   const [currentStatus, setCurrentStatus] = useState("All")
 
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await api.get(`/api/applications/my?limit=100`);
+        console.log(res.data.data);
+        setJobInfos(res.data.data);
+      } catch (err) {
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+  if (loading) return <Loader />;
+
+  const getStatus = (status) => {
+   return jobInfos.filter(e=>e.status === status).length
+  }
+  
   const stats = [
-    { label: "Total", value: 5, textColor: "text-gray-700" },
-    { label: "Pending", value: 3, textColor: "text-amber-700" },
-    { label: "Accepted", value: 1, textColor: "text-emerald-700" },
-    { label: "Rejected", value: 1, textColor: "text-rose-700" },
+    { label: "Total", value: jobInfos?.length || 0, textColor: "text-gray-700" },
+    { label: "Pending", value:getStatus("PENDING"),  textColor: "text-amber-700" },
+    { label: "Accepted", value:getStatus("ACCEPTED"), textColor: "text-emerald-700" },
+    { label: "Rejected", value:getStatus("REJECTED"), textColor: "text-rose-700" },
   ];
-
-
   return (
     <main>
       <section className=" flex flex-col py-8">
@@ -101,10 +65,6 @@ function SeekerApplication() {
               return (
                 <button onClick={() => setCurrentStatus(e)} key={e} className={`px-5 text-[14px] font-semibold py-2 transition-all duration-200 ease-in-out cursor-pointer border  ${(e === currentStatus) ? "bg-primary  border-primary text-white" : "bg-white text-gray-600   border-gray-300"} rounded-full`}>
                   {e}
-                  <span className="text-[12px] ml-3">
-                    {Math.floor(Math.random() * 4) + 1}
-                    {/* Aaile ko lagi random number , paxi backend bata aauxa , maybe lol */}
-                  </span>
                 </button>
               )
             })
@@ -128,28 +88,29 @@ function SeekerApplication() {
             </thead>
             <tbody className="bg-white">
               {
-                jobInfo.map((job) => {
+                jobInfos.map((job) => {
+                  
                   return (
                     <tr key={job.id}>
                       <td className=" py-4.5 px-5 font-semibold">
                         <div className='flex gap-3 '>
-                          <div className={`h-10 w-10 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.accentColor]}`} >
-                            {job.initials}
+                          <div className={`h-10 w-10 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.job.type]}`} >
+                            {getInitials(job.job.title)}
                           </div>
                           <div className='flex flex-col '>
-                            <h3 className='font-bold -mt-0.5 '>{job.title}</h3>
-                            <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>{job.company}</span>
+                            <h3 className='font-bold -mt-0.5 '>{job.job.title}</h3>
+                            <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>{job.job.company.name}</span>
                           </div>
                         </div>
 
                       </td>
-                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={badgeType[job.jobType.toLowerCase()]} text={job.jobType}/>}</td>
-                      <td className=" py-4.5 px-5  text-gray-500">{job.location}</td>
-                      <td className=" py-4.5 px-5 ">{job.appliedOn}</td>
+                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={badgeType[job.job.type]} text={job.job.type}/>}</td>
+                      <td className=" py-4.5 px-5  text-gray-500">{job.job.location}</td>
+                      <td className=" py-4.5 px-5 ">{formattedDate(job.appliedAt)}</td>
                       <td className=" py-4.5 px-5 font-semibold">{<Badge type={statusBadge[job.status.toLowerCase()]} text={"● " + job.status}/>}</td>
                       <td className=" py-4.5 px-5 font-semibold">
-                        <Link to={`/seeker/browse/${job.id}`} >
-                         <Button type="button" text={"View job"} btnType="secondary" classname="text-gray-600!"/>
+                        <Link to={`/seeker/browse/${job.jobId}`} >
+                         <Button type="button" text={"View job"} btnType="secondary" classname="text-gray-600!"/> 
                         </Link>
                       </td>
                     </tr>

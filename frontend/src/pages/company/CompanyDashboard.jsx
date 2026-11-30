@@ -1,174 +1,253 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import Button from "../../components/global/Button"
-import { FiCheck, FiPlus, FiX } from 'react-icons/fi'
-import Badge from '../../components/global/Badge'
-import { formattedDate, getInitials, gradients, statusBadge } from '../../components/helpers/ColorAndBadge'
-import api from '../../components/api/api'
-import Loader from '../../components/helpers/Loader'
-import { modal } from '../../components/helpers/Modal'
-import { toast } from 'react-toastify'
-import CompanyViewPopup from './CompanyViewPopup'
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Button from "../../components/global/Button";
+import { FiCheck, FiPlus, FiX } from "react-icons/fi";
+import Badge from "../../components/global/Badge";
+import {
+  formattedDate,
+  getInitials,
+  gradients,
+  statusBadge,
+} from "../../components/helpers/ColorAndBadge";
+import api from "../../components/api/api";
+import Loader from "../../components/helpers/Loader";
+import { modal } from "../../components/helpers/Modal";
+import { toast } from "react-toastify";
+import CompanyViewPopup from "./CompanyViewPopup";
+import ErrorLoader from "../../components/helpers/ErrorLoader";
 
+const barGraphColor = {
+  pending: "#f59e0b",
+  accepted: "#059669",
+  rejected: "#f43f5e",
+};
+
+const getPercent = (statusObj, s) => {
+  const total =
+    (statusObj.pending || 0) +
+    (statusObj.rejected || 0) +
+    (statusObj.accepted || 0);
+  return total ? Math.round((statusObj[s] / total) * 100) : 0;
+};
+
+const BarGraph = ({ status, totalApplicants }) => {
+  const acceptedEnd = getPercent(status, "accepted");
+  const rejectedEnd = acceptedEnd + getPercent(status, "rejected");
+  return (
+    <div>
+      <div
+        className="w-45 h-45 rounded-full relative rotate-[0.1deg]"
+        style={{
+          background: `conic-gradient(
+            ${barGraphColor.accepted} 0% ${acceptedEnd}%,
+            ${barGraphColor.rejected} ${acceptedEnd}% ${rejectedEnd}%,
+            ${barGraphColor.pending} ${rejectedEnd}% 100%
+          )`,
+        }}
+      >
+        <div className="absolute inset-5 bg-white rounded-full flex flex-col items-center justify-center">
+          <p className="text-2xl font-semibold">{totalApplicants}</p>
+          <p className="text-gray-400">total</p>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const RecentApplication = ({ applicationList, fetchData }) => {
-  const [openPopup, setopenPopup] = useState(false)
-  const [popupData,setPopupData] = useState(null)
+  const [openPopup, setopenPopup] = useState(false);
+  const [popupData, setPopupData] = useState(null);
+
   const handleDecision = async (id, status) => {
     try {
       await api.put(`/api/applications/${id}/status`, { status });
-      toast.success(status === "ACCEPTED" ? "Applicant accepted" : "Applicant rejected");
+      toast.success(
+        status === "ACCEPTED" ? "Applicant accepted" : "Applicant rejected",
+      );
       fetchData();
     } catch (err) {
       toast.error(err.response?.data?.message || "Something went wrong");
     }
   };
+
   const acceptApplicant = (id) => {
     modal.positive(
       "Accept Applicant?",
       "This applicant will be accepted for the job. They will see their application status as Accepted.",
-      () => handleDecision(id, "ACCEPTED")
-    )
-  }
+      () => handleDecision(id, "ACCEPTED"),
+    );
+  };
+
   const rejectApplicant = (id) => {
     modal.negative(
       "Reject Applicant?",
       "This applicant will be rejected for the job. They will see their application status as Rejected.",
-      () => handleDecision(id, "REJECTED")
-    )
-  }
-  
-const handleListOpen = (list)=>{
-   setopenPopup(true)
-   setPopupData(list)
-}
+      () => handleDecision(id, "REJECTED"),
+    );
+  };
+
+  const handleListOpen = (list) => {
+    setopenPopup(true);
+    setPopupData(list);
+  };
+
+  const isEmpty = !applicationList || applicationList.length === 0;
+
   return (
-    <div className="flex my-8  flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
-      <div className='flex justify-between border-b pb-4 border-gray-200'>
-        <div >
+    <div className="flex my-8 flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
+      <div className="flex justify-between border-b pb-4 border-gray-200">
+        <div>
           <h2 className="font-bold text-xl">Recent applications</h2>
           <p className="text-sm text-gray-400">
-            Newest first, Accept or reject wihout leaving the dashboard.
+            Newest first. Accept or reject without leaving the dashboard.
           </p>
         </div>
-        <Link to={"jobs"} className='h-10'>
-          <Button type='button' text={"View All >"} btnType='secondary' />
+        <Link to={"jobs"} className="h-10">
+          <Button type="button" text={"View All >"} btnType="secondary" />
         </Link>
       </div>
-      <div className='flex flex-col gap-6  [&>div]:not-last:pb-4 divide-y-2 divide-gray-200 '>
-        {
-          !(applicationList) && <span className='text-center'>Nothing for now.</span>
-        }
-        {
-          applicationList?.map((list) => {
-            return (
-              <div key={list.id} className='flex  justify-between items-center '>
-                <div className='flex gap-3 items-center'>
-                  <div className={`h-11 w-11 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients["blue"]}`} >
-                    {getInitials(list.fullName)}
-                  </div>
-                  <div className='flex flex-col '>
-                    <h3 className='font-bold -mt-0.5 '>{list.fullName}</h3>
-                    <span className=' text-[13px]  -mt-0.5 font-semibold text-gray-400'>Applied for {list.job.title}. ({formattedDate(list.appliedAt)})</span>
-                  </div>
-                </div>
-                <div className='flex w-[20rem] gap-2  justify-between items-center'>
-                  <div>
-                    <Badge type={statusBadge[list.status.toLowerCase()]} text={"● " + list.status.toLowerCase()} />
-                  </div>
-                  {
-                    list.status === "PENDING" ? (
-                      <>
-                        <div className="h-9 w-24">
-                          <Button
-                            type="button"
-                            onClick={() => acceptApplicant(list.id)}
-                            text={
-                              <>
-                                <FiCheck size={16} />
-                                Accept
-                              </>
-                            }
-                            classname={"inline-flex items-center justify-center gap-1.5 border border-emerald-200 bg-emerald-50! text-sm font-medium text-emerald-700! hover:border-emerald-300 hover:bg-emerald-100!"}
-                          />
-                        </div>
-                        <div className="h-9 w-24">
-                          <Button
-                            type="button"
-                            onClick={() => rejectApplicant(list.id)}
 
-                            text={
-                              <>
-                                <FiX size={16} />
-                                Reject
-                              </>
-                            }
-                            classname={"inline-flex items-center justify-center gap-1.5 border border-rose-200 bg-rose-50! text-sm font-medium text-rose-700! hover:border-rose-300 hover:bg-rose-100!"}
-                          />
-                        </div>
-                      </>
-                    ) : (
-                      <div className='h-9 w-24'>
-                        <Button text={"View"} btnType='secondary' type='button' onClick={() => handleListOpen(list)} />
-                      </div>
-                    )
-                  }
+      <div className="flex flex-col gap-6 [&>div]:not-last:pb-4 divide-y-2 divide-gray-200">
+        {isEmpty && <span className="text-center">Nothing for now.</span>}
 
-                  {
-                    (openPopup && popupData) && <CompanyViewPopup setopenPopup={setopenPopup} data={popupData}/>
-                  }
-                </div>
+        {applicationList?.map((list) => (
+          <div key={list.id} className="flex justify-between items-center">
+            <div className="flex  gap-3 items-center">
+              <div
+                className={`h-11 w-11 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients["blue"]}`}
+              >
+                {getInitials(list.fullName)}
               </div>
-            )
-          })
-        }
+              <div className="flex flex-col">
+                <h3 className="font-bold -mt-0.5">{list.fullName}</h3>
+                <span className="text-[13px] -mt-0.5 font-semibold text-gray-400">
+                  Applied for {list.job.title}. ({formattedDate(list.appliedAt)}
+                  )
+                </span>
+              </div>
+            </div>
 
+            <div className="flex w-[28rem] gap-2 justify-between items-center">
+              <div>
+                <Badge
+                  type={statusBadge[list.status.toLowerCase()]}
+                  text={"● " + list.status.toLowerCase()}
+                />
+              </div>
+              {list.status === "PENDING" && (
+                <>
+                  <div className="h-9 w-24">
+                    <Button
+                      type="button"
+                      onClick={() => acceptApplicant(list.id)}
+                      text={
+                        <>
+                          <FiCheck size={16} />
+                          Accept
+                        </>
+                      }
+                      classname={
+                        "inline-flex items-center justify-center gap-1.5 border border-emerald-200 bg-emerald-50! text-sm font-medium text-emerald-700! hover:border-emerald-300 hover:bg-emerald-100!"
+                      }
+                    />
+                  </div>
+                  <div className="h-9 w-24">
+                    <Button
+                      type="button"
+                      onClick={() => rejectApplicant(list.id)}
+                      text={
+                        <>
+                          <FiX size={16} />
+                          Reject
+                        </>
+                      }
+                      classname={
+                        "inline-flex items-center justify-center gap-1.5 border border-rose-200 bg-rose-50! text-sm font-medium text-rose-700! hover:border-rose-300 hover:bg-rose-100!"
+                      }
+                    />
+                  </div>
+                </>
+              )}
+              <div className="h-9 w-24">
+                <Button
+                  text={"View"}
+                  btnType="secondary"
+                  type="button"
+                  onClick={() => handleListOpen(list)}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
+
+      {/* Rendered once, outside the list */}
+      {openPopup && popupData && (
+        <CompanyViewPopup setopenPopup={setopenPopup} data={popupData} />
+      )}
     </div>
-  )
-}
+  );
+};
+
 const CompanyDashboard = () => {
-  const [details, setDetails] = useState(null)
+  const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
   const fetchAll = async () => {
     try {
       const [{ data: companyRes }, { data: jobsRes }] = await Promise.all([
         api.get("/api/companies/my"),
-        api.get("/api/jobs/my", { params: { limit: 100 } })
-      ])
-      const companyData = companyRes.data;
-      const jobs = jobsRes.data;
+        api.get("/api/jobs/my", { params: { limit: 100 } }),
+      ]);
 
+      const companyData = companyRes?.data;
+      const jobs = jobsRes?.data ?? [];
 
-      const applicationsByJobs = jobs.map((e) => ({ title: e.title, count: e._count.applications, id: e.id })).filter(e => e.count >= 1)
+      const applicationsByJobs = jobs
+        .map((e) => ({
+          title: e.title,
+          count: e._count?.applications ?? 0,
+          id: e.id,
+        }))
+        .filter((e) => e.count >= 1);
 
-
-      const recentApplications = (await Promise.all(
-        applicationsByJobs.map((job) =>
-          api.get(`/api/applications/jobs/${job.id}`, { params: { limit: 100 } }).then((res) => res.data.data.map((a) => ({
-            job: {
-              id: job.id,
-              title: job.title
-            },
-            resumeUrl:a.resumeUrl,
-            skills:a.user.profile.skills,
-            message:a.message,
-            status: a.status,
-            appliedAt: a.appliedAt,
-            email: a.user.email,
-            phone: a.user.profile.phone,
-            fullName: a.user.profile?.fullName,
-            id: a.id,
-
-          }))
-          )
+      const recentApplications = (
+        await Promise.all(
+          applicationsByJobs.map((job) =>
+            api
+              .get(`/api/applications/jobs/${job.id}`, {
+                params: { limit: 100 },
+              })
+              .then((res) =>
+                (res.data?.data ?? []).map((a) => ({
+                  job: { id: job.id, title: job.title },
+                  resumeUrl: a.resumeUrl,
+                  skills: a.user?.profile?.skills ?? [],
+                  message: a.message,
+                  status: a.status,
+                  appliedAt: a.appliedAt,
+                  email: a.user?.email,
+                  phone: a.user?.profile?.phone,
+                  fullName:
+                    a.user?.profile?.fullName ?? a.user?.email ?? "Unknown",
+                  id: a.id,
+                })),
+              ),
+          ),
         )
-      )).flat().sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt));
-      const countJobStatus = (s) => (recentApplications.filter(e => e.status === s)).length
+      )
+        .flat()
+        .sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt));
 
-      const byJobs = applicationsByJobs.sort((a, b) => b.count - a.count).slice(0, 4)
+      const countJobStatus = (s) =>
+        recentApplications.filter((e) => e.status === s).length;
 
-      const jobObj = {
+      const byJobs = [...applicationsByJobs]
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 4);
+
+      setDetails({
         totalJobs: jobs.length,
         totalApplicants: applicationsByJobs.reduce((n, x) => n + x.count, 0),
         recentApplicants: recentApplications.slice(0, 6),
@@ -178,156 +257,158 @@ const CompanyDashboard = () => {
           accepted: countJobStatus("ACCEPTED"),
           rejected: countJobStatus("REJECTED"),
         },
-        companyName: companyData.name
-      }
-
-      setDetails(jobObj)
+        companyName: companyData?.name,
+      });
+      setError(false);
     } catch (err) {
       console.log("error while fetching company dashboard", err);
-
+      setError(true);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
-  useEffect(() => {
+  };
 
-    fetchAll()
-  }, [])
+  useEffect(() => {
+    fetchAll();
+  }, []);
+
   if (loading) return <Loader />;
 
-
-  const barGraphColor = {
-    pending: "#f59e0b",
-    accepted: "#059669",
-    rejected: "#f43f5e"
-  }
-  const calculateStatus = (s) => {
-    const total = details.status.pending + details.status.rejected + details.status.accepted;
-    return total ? Math.round((details.status[s] / total) * 100) : 0;
-  };
-  const BarGraph = () => {
-    const acceptedEnd = calculateStatus("accepted");
-    const rejectedEnd = acceptedEnd + calculateStatus("rejected");
+  if (error || !details) {
     return (
-      <div>
-        <div className="w-45 h-45 rounded-full relative rotate-[0.1deg]"
-          style={{
-            background: `conic-gradient(
-          ${barGraphColor.accepted} 0% ${acceptedEnd}%,
-          ${barGraphColor.rejected} ${acceptedEnd}% ${rejectedEnd}%,
-          ${barGraphColor.pending} ${rejectedEnd}% 100%
-        )`,
-          }}
-        >
-          <div className="absolute inset-5 bg-white rounded-full flex flex-col items-center justify-center">
-            <p className='text-2xl font-semibold'>{details.totalApplicants}</p>
-            <p className='text-gray-400'>total</p>
-          </div>
-        </div>
-
-      </div>
-
-    )
+      <ErrorLoader
+        title={"Couldnt load dashboard"}
+        message="Please try again later"
+      />
+    );
   }
+
+  const maxJobCount = Math.max(...details.byJobs.map((e) => e.count), 1);
 
   return (
     <>
       <div className="flex justify-between">
         <div>
-
-          <h1 className="font-bold text-2xl ">Good morning, <span className='text-red-500'>{details.companyName}</span></h1>
+          <h1 className="font-bold text-2xl">
+            Good morning,{" "}
+            <span className="text-red-500">{details.companyName || ""}</span>
+          </h1>
           <p className="text-sm text-gray-400">
-            Heere is what is happening with your hiring today
+            Here is what is happening with your hiring today
           </p>
         </div>
         <div className="h-10 flex gap-4 items-center">
-          <div className='h-3 flex items-center'>
-            <Badge text={"Verified company"} type='success' />
+          <div className="h-3 flex items-center">
+            <Badge text={"Verified company"} type="success" />
           </div>
           <Link to={`post-job`}>
-            <Button type="button" classname={"font-medium bg-white"} btnType="primary" text={<><FiPlus className="mr-1" /> Post a job </>} />
+            <Button
+              type="button"
+              classname={"font-medium bg-white"}
+              btnType="primary"
+              text={
+                <>
+                  <FiPlus className="mr-1" /> Post a job{" "}
+                </>
+              }
+            />
           </Link>
         </div>
       </div>
-      <div className='mt-8 grid  grid-cols-2 gap-6 '>
-        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white  rounded-2xl">
-          <div>
 
+      <div className="mt-8 grid grid-cols-2 gap-6">
+        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
+          <div>
             <h2 className="font-bold text-xl">Application status</h2>
             <p className="text-sm text-gray-400">
-              All time , {details.totalApplicants} applications
+              All time, {details.totalApplicants} applications
             </p>
           </div>
-          <div className='flex gap-5 items-start'>
-            <BarGraph />
-            <div className='flex flex-col grow gap-2'>
-              {
-                Object.keys(details.status ?? {}).map((s) => {
-
-                  return (
-                    <div className='flex flex-col gap-1.5'>
-                      <div className='flex justify-between '>
-                        <div className='flex items-center gap-2'>
-                          <div style={{ backgroundColor: barGraphColor[s] }} className={`w-2.5 h-2.5 rounded-full`}></div>
-                          <span className='capitalize font-semibold'>{s}</span>
-                        </div>
-                        <div className='flex gap-2 font-semibold items-center'>
-                          <span className=''>{details.status[s]}</span>
-                          <span className='text-[12px] text-gray-500'>{calculateStatus(s)}%</span>
-                        </div>
-                      </div>
-                      <div className='grow h-2 rounded-2xl bg-gray-300/80'>
-                        <div style={{ width: calculateStatus(s) + "%", backgroundColor: barGraphColor[s] }} className='rounded-2xl h-full'>
-
-                        </div>
-                      </div>
+          <div className="flex gap-5 items-start">
+            <BarGraph
+              status={details.status}
+              totalApplicants={details.totalApplicants}
+            />
+            <div className="flex flex-col grow gap-2">
+              {Object.keys(details.status).map((s) => (
+                <div key={s} className="flex flex-col gap-1.5">
+                  <div className="flex justify-between">
+                    <div className="flex items-center gap-2">
+                      <div
+                        style={{ backgroundColor: barGraphColor[s] }}
+                        className="w-2.5 h-2.5 rounded-full"
+                      ></div>
+                      <span className="capitalize font-semibold">{s}</span>
                     </div>
-                  )
-                })
-              }
-
+                    <div className="flex gap-2 font-semibold items-center">
+                      <span>{details.status[s]}</span>
+                      <span className="text-[12px] text-gray-500">
+                        {getPercent(details.status, s)}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="grow h-2 rounded-2xl bg-gray-300/80">
+                    <div
+                      style={{
+                        width: getPercent(details.status, s) + "%",
+                        backgroundColor: barGraphColor[s],
+                      }}
+                      className="rounded-2xl h-full"
+                    ></div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
+
         <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
-          <div className='flex justify-between'>
+          <div className="flex justify-between">
             <div>
               <h2 className="font-bold text-xl">Applicants by job</h2>
               <p className="text-sm text-gray-400">
-                All time , {details.totalJobs} jobs
+                All time, {details.totalJobs} jobs
               </p>
             </div>
-            <Link to={"jobs"} className='w-30 h-10'>
-              <Button type='button' text={'All jobs'} btnType='secondary' />
+            <Link to={"jobs"} className="w-30 h-10">
+              <Button type="button" text={"All jobs"} btnType="secondary" />
             </Link>
           </div>
-          <div className='flex flex-col gap-2'>
-            {
-              details.byJobs.map((j, i) => {
-                return (
-                  <div className='flex flex-col gap-2 '>
-                    <div className='flex  justify-between items-center'>
-                      <span>{j.title}</span>
-                      <div>
-                        <span>{j.count}</span>
-                        <span className='text-[12px] ml-2 text-gray-500'>applicants</span>
-                      </div>
-                    </div>
-                    <div className='grow h-2 rounded-2xl bg-gray-300/80'>
-                      <div style={{ width: (j.count / Math.max(...details.byJobs.map(e => e.count), 1)) * 100 + "%" }} className='rounded-2xl h-full bg-purple-700 w-[20%]'>
-
-                      </div>
-                    </div>
+          <div className="flex flex-col gap-2">
+            {details.byJobs.length === 0 && (
+              <span className="text-center text-gray-400">
+                No applicants yet.
+              </span>
+            )}
+            {details.byJobs.map((j) => (
+              <div key={j.id} className="flex flex-col gap-2">
+                <div className="flex justify-between items-center">
+                  <span>{j.title}</span>
+                  <div>
+                    <span>{j.count}</span>
+                    <span className="text-[12px] ml-2 text-gray-500">
+                      applicants
+                    </span>
                   </div>
-                )
-              })
-            }
+                </div>
+                <div className="grow h-2 rounded-2xl bg-gray-300/80">
+                  <div
+                    style={{ width: (j.count / maxJobCount) * 100 + "%" }}
+                    className="rounded-2xl h-full bg-purple-700"
+                  ></div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
-      <RecentApplication applicationList={details.recentApplicants} fetchData={fetchAll} />
-    </>
-  )
-}
 
-export default CompanyDashboard
+      <RecentApplication
+        applicationList={details.recentApplicants}
+        fetchData={fetchAll}
+      />
+    </>
+  );
+};
+
+export default CompanyDashboard;
