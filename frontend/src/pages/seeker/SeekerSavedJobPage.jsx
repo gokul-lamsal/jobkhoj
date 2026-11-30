@@ -1,65 +1,56 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PostedJobCard from "../../components/helpers/PostedJobCard";
 import Button from "../../components/global/Button";
 import { Link } from 'react-router-dom';
 import { FaRegBookmark } from "react-icons/fa";
+import api from "../../components/api/api";
+import Loader from "../../components/helpers/Loader";
+import { formattedDate, getInitials } from "../../components/helpers/ColorAndBadge";
+import { toast } from "react-toastify";
 
 
 const SeekerSavedJobPage = () => {
-  const postedJobs = [
-    {
-      id: 1,
-      title: "Frontend Developer",
-      company: "TechCorp Pvt Ltd",
-      companyInitials: "TC",
-      logoColor: "indigo",
-      location: "Lalitpur, Nepal",
-      salary: "NPR 50k-70k",
-      type: "Full time",
-      skills: ["React", "Tailwind", "REST"],
-      postedAgo: "2d ago",
-      bookmarked: true,
-    },
-    {
-      id: 2,
-      title: "Backend Intern",
-      company: "TechCorp Pvt Ltd",
-      companyInitials: "TC",
-      logoColor: "purple",
-      location: "Lalitpur, Nepal",
-      salary: "NPR 15k-20k",
-      type: "Internship",
-      skills: ["Node.js", "MySQL", "Express"],
-      postedAgo: "3d ago",
-      bookmarked: true,
-    },
-    // {
-    //   id: 3,
-    //   title: "Full Stack Engineer",
-    //   company: "InnoLabs",
-    //   companyInitials: "IL",
-    //   logoColor: "blue",
-    //   location: "Kathmandu, Nepal",
-    //   salary: "NPR 80k-120k",
-    //   type: "Full time",
-    //   skills: ["React", "Node.js", "Prisma"],
-    //   postedAgo: "4d ago",
-    //   bookmarked: true,
-    // },
-    // {
-    //   id: 3,
-    //   title: "Full Stack Engineer",
-    //   company: "InnoLabs",
-    //   companyInitials: "IL",
-    //   logoColor: "blue",
-    //   location: "Kathmandu, Nepal",
-    //   salary: "NPR 80k-120k",
-    //   type: "Full time",
-    //   skills: ["React", "Node.js", "Prisma"],
-    //   postedAgo: "4d ago",
-    //   bookmarked: true,
-    // },
-  ];
+  const [savedjobs,setSavedjobs] = useState(null);
+  const [loader,setLoader] = useState(true);
+
+  const fetchData = async ()=>{
+    try{
+      const res = await api.get("/api/bookmarks");
+      console.log(res.data.data)
+      setSavedjobs(res.data.data);
+    }
+    catch(err){
+
+    }
+    finally{
+      setLoader(false);
+    }
+  }
+
+  useEffect(()=>{
+  fetchData();
+  },[])
+
+  if(loader){
+    return(
+      <main className="flex justify-center items-center">
+        <Loader />
+
+      </main>
+    )
+  }
+  const handleBookmark = async (id)=>{
+    try{
+     await api.delete(`/api/bookmarks/jobs/${id}`);
+     toast.success("bookmarked removed successfully.")
+    }
+    catch(err){
+     toast.warning("cannot remove bookmarked job.")
+    }
+    finally{
+     fetchData();
+    }
+  }
   return (
     <main>
 
@@ -69,7 +60,7 @@ const SeekerSavedJobPage = () => {
 
             <h1 className="font-bold text-2xl">Saved jobs</h1>
             <p className="text-sm text-gray-400">
-              3 jobs you have bookmarked. click the bookmark again to remove.
+              {savedjobs?.length || 0} jobs you have bookmarked. click the bookmark again to remove.
             </p>
           </div>
           <div className="h-10">
@@ -80,21 +71,22 @@ const SeekerSavedJobPage = () => {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-5 mt-10 ">
 
-          {postedJobs.map((job) => {
+          {savedjobs.map(({job}) => {
             return (
               <PostedJobCard
                 key={job.id}
                 id={job.id}
                 title={job.title}
-                company={job.company}
-                companyInitials={job.companyInitials}
+                company={job.company.name}
+                companyInitials={getInitials(job.company.name)}
                 logoColor={job.logoColor}
                 location={job.location}
                 salary={job.salary}
                 type={job.type}
-                skills={job.skills}
-                postedAgo={job.postedAgo}
-                bookmarked={job.bookmarked}
+                skills={job.skills.split(", ")}
+                postedAgo={formattedDate(job.createdAt)}
+                onToggleBookmark={()=>handleBookmark(job.id)}
+                bookmarked={true}
               />
             );
           })}
