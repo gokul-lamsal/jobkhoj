@@ -19,6 +19,10 @@ import { AuthContext } from "../../context/AuthContext";
 import api from "../../components/api/api";
 import Loader from "../../components/helpers/Loader";
 import Tag from "../../components/global/Tag";
+import { toast } from "react-toastify";
+import { MdOutlineFileDownloadDone } from "react-icons/md"
+
+
 const SeekerJobPage = () => {
   const onlyUrl = (url) => {
     const splitUrl = url.split("https://");
@@ -26,71 +30,24 @@ const SeekerJobPage = () => {
     return splitUrl[splitUrl.length - 1];
   };
 
-  const [jobInfo, setJobInfo] = useState({
-    id: 1,
-    title: "Frontend Developer",
-    jobType: "Full time",
-    location: "Lalitpur, Nepal",
-    salary: "NPR 50k-70k",
-    postedAt: "2 days ago",
-    applyBefore: "30 Nov 2026",
-    applicants: "24 so far",
-
-    about:
-      "We are looking for a Frontend Developer to build fast, accessible interfaces for our SaaS products. You will work closely with designers and backend engineers to ship features every week.",
-
-    responsibilities: [
-      "Build responsive pages with React and Tailwind CSS",
-      "Connect screens to REST APIs and handle loading and error states",
-      "Review code and improve performance across the app",
-    ],
-
-    requiredSkills: ["React", "Tailwind CSS", "REST APIs", "Git", "JavaScript"],
-
-    company: {
-      id: "comp_01",
-      name: "TechCorp Pvt Ltd",
-      initials: "TC",
-      location: { isRemote: false, city: "Lalitpur, Nepal" },
-      description:
-        "TechCorp is a leading industry player focusing on innovative solutions.",
-      website: "https://techcorp.com",
-    },
-
-    moreFromCompany: [
-      {
-        id: 2,
-        title: "Full Stack Engineer",
-        company: "InnoLabs",
-        initials: "IL",
-        accentColor: "blue",
-        jobType: "Full time",
-      },
-      {
-        id: 3,
-        title: "UI/UX Designer",
-        company: "InnoLabs",
-        initials: "IL",
-        accentColor: "blue",
-        jobType: "Contract",
-      },
-      {
-        id: 4,
-        title: "DevOps Intern",
-        company: "Global Solutions",
-        initials: "GS",
-        accentColor: "green",
-        jobType: "Internship",
-      },
-    ],
-  });
   const [jobInfos, setJobInfos] = useState(null);
   const [loading, setLoading] = useState(true);
   const [moreJobs, setMorejobs] = useState(null);
-
+  const [isBookmark, setIsBookmark] = useState(false);
   const [openSeekerPopup, setSeekerPopup] = useState(false);
-  const { token, user } = useContext(AuthContext);
+  const { user } = useContext(AuthContext);
   const { id } = useParams();
+
+  const checkBookmark = async () => {
+    const getBookmark = await api.get("/api/bookmarks");
+    const isOnBookmark = getBookmark.data.data;
+    const found = isOnBookmark.find((j) => j.jobId == id);
+    if (found) {
+      console.log("Bookmark xa");
+
+      setIsBookmark(true);
+    }
+  };
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -98,11 +55,12 @@ const SeekerJobPage = () => {
         const getJobs = await api.get(
           `/api/companies/${res.data.data.companyId}`,
         );
-        setJobInfos(res.data.data);
+
         const onlyJobs = getJobs.data.data.jobs;
         const filterJobs = onlyJobs.filter((e) => e.id != id);
+        setJobInfos(res.data.data);
+        checkBookmark();
         setMorejobs(filterJobs);
-        console.log(filterJobs);
       } catch (err) {
       } finally {
         setLoading(false);
@@ -113,8 +71,8 @@ const SeekerJobPage = () => {
   if (loading) return <Loader />;
 
   const checkUser = () => {
-    return user && (user.role === "SEEKER")
-  }
+    return user && user.role === "SEEKER";
+  };
   const openApply = () => {
     if (checkUser()) {
       setSeekerPopup((prev) => !prev);
@@ -122,9 +80,23 @@ const SeekerJobPage = () => {
       return alert("Not allowed, please login");
     }
   };
-  const saveJob = () => {
+  const saveJob = async () => {
     if (!checkUser()) return alert("Not allowed, please login");
+    try {
+      if (isBookmark) {
+        await api.delete(`/api/bookmarks/jobs/${id}`);
+        toast.error("bookmarked removed successfully.");
+      } else {
+        await api.post(`/api/bookmarks/jobs/${id}`);
+        toast.success("Bookmarked successfully.");
+      }
+      setIsBookmark(false)
+      checkBookmark();
+    } catch (err) {
+      toast.warning("Cannot bookmark at the moment.");
+    }
   };
+
   return (
     <main>
       {openSeekerPopup && <SeekerApplyPopup setSeekerPopup={setSeekerPopup} />}
@@ -148,10 +120,7 @@ const SeekerJobPage = () => {
                 </div>
               </div>
               <div className="shrink-0">
-                <Badge
-                  type={badgeType[jobInfos.type]}
-                  text={jobInfos.type}
-                />
+                <Badge type={badgeType[jobInfos.type]} text={jobInfos.type} />
               </div>
             </div>
 
@@ -177,17 +146,22 @@ const SeekerJobPage = () => {
                 <Button onClick={openApply} type="button" text={"Apply now"} />
               </div>
               <div className="h-10">
-                <Button
-                  type="button"
-                  btnType="secondary"
-                  onClick={saveJob}
-                  text={
-                    <>
-                      <FaRegBookmark size={16} className="mr-1" />
-                      Save Job
-                    </>
-                  }
-                />
+              
+                  <Button
+                    type="button"
+                    btnType="secondary"
+                    onClick={saveJob}
+                    text={
+                      !isBookmark?
+                     ( <>
+                        <FaRegBookmark size={16} className="mr-1" />
+                        Save Job
+                      </>):<>
+                         <MdOutlineFileDownloadDone size={16} className="mr-1"/> Saved
+                      </>
+                    }
+                  />
+               
               </div>
             </div>
           </div>
@@ -210,7 +184,7 @@ const SeekerJobPage = () => {
                 Required skills
               </h2>
               <div className="flex flex-wrap gap-2">
-                {jobInfo.requiredSkills.map((skill, i) => (
+                {jobInfos.skills?.split(", ").map((skill, i) => (
                   <Tag tag={skill} />
                 ))}
               </div>
@@ -244,10 +218,7 @@ const SeekerJobPage = () => {
               <span className="text-sm font-medium text-gray-500 flex items-center gap-1.5">
                 <FiBriefcase size={18} className="text-gray-400" /> Job type
               </span>
-              <Badge
-                type={badgeType[jobInfos.type]}
-                text={jobInfos.type}
-              />
+              <Badge type={badgeType[jobInfos.type]} text={jobInfos.type} />
             </div>
 
             <div className="flex justify-between items-center">
@@ -305,10 +276,7 @@ const SeekerJobPage = () => {
                     </div>
                   </div>
                   <div className="shrink-0">
-                    <Badge
-                      type={badgeType[j.type]}
-                      text={j.type}
-                    />
+                    <Badge type={badgeType[j.type]} text={j.type} />
                   </div>
                 </div>
               </Link>
