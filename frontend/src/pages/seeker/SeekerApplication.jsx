@@ -8,8 +8,8 @@ import Loader from "../../components/helpers/Loader";
 import api from "../../components/api/api";
 
 function SeekerApplication() {
-  const {id} = useParams();
-  const [jobInfos,setJobInfos] = useState(null);
+  const { id } = useParams();
+  const [jobInfos, setJobInfos] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const [currentStatus, setCurrentStatus] = useState("All")
@@ -28,17 +28,19 @@ function SeekerApplication() {
     };
     fetchData();
   }, []);
-  if (loading) return <Loader />;
+  if (loading) return <main className="flex justify-center items-center">
+    <Loader />
+  </main>
 
   const getStatus = (status) => {
-   return jobInfos.filter(e=>e.status === status).length
+    return jobInfos.filter(e => e.status === status).length
   }
-  
+
   const stats = [
     { label: "Total", value: jobInfos?.length || 0, textColor: "text-gray-700" },
-    { label: "Pending", value:getStatus("PENDING"),  textColor: "text-amber-700" },
-    { label: "Accepted", value:getStatus("ACCEPTED"), textColor: "text-emerald-700" },
-    { label: "Rejected", value:getStatus("REJECTED"), textColor: "text-rose-700" },
+    { label: "Pending", value: getStatus("PENDING"), textColor: "text-amber-700" },
+    { label: "Accepted", value: getStatus("ACCEPTED"), textColor: "text-emerald-700" },
+    { label: "Rejected", value: getStatus("REJECTED"), textColor: "text-rose-700" },
   ];
   return (
     <main>
@@ -54,7 +56,7 @@ function SeekerApplication() {
 
         <div className="grid grid-cols-4 mt-10  gap-5 ">
           {stats.map(({ label, value, textColor }) => (
-           <StatsCard label={label} value={value} textColor={textColor}/>
+            <StatsCard label={label} value={value} textColor={textColor} />
           ))}
         </div>
 
@@ -71,7 +73,7 @@ function SeekerApplication() {
           }
 
 
-         
+
         </div>
         {/* Table */}
         <div className="w-full overflow-hidden rounded-b-2xl border border-t-0 border-gray-300 ">
@@ -89,7 +91,7 @@ function SeekerApplication() {
             <tbody className="bg-white">
               {
                 jobInfos.map((job) => {
-                  
+
                   return (
                     <tr key={job.id}>
                       <td className=" py-4.5 px-5 font-semibold">
@@ -104,13 +106,13 @@ function SeekerApplication() {
                         </div>
 
                       </td>
-                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={badgeType[job.job.type]} text={job.job.type}/>}</td>
+                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={badgeType[job.job.type]} text={job.job.type} />}</td>
                       <td className=" py-4.5 px-5  text-gray-500">{job.job.location}</td>
                       <td className=" py-4.5 px-5 ">{formattedDate(job.appliedAt)}</td>
-                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={statusBadge[job.status.toLowerCase()]} text={"● " + job.status}/>}</td>
+                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={statusBadge[job.status.toLowerCase()]} text={"● " + job.status} />}</td>
                       <td className=" py-4.5 px-5 font-semibold">
                         <Link to={`/seeker/browse/${job.jobId}`} >
-                         <Button type="button" text={"View job"} btnType="secondary" classname="text-gray-600!"/> 
+                          <Button type="button" text={"View job"} btnType="secondary" classname="text-gray-600!" />
                         </Link>
                       </td>
                     </tr>

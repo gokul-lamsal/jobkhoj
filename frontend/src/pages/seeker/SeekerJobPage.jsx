@@ -20,78 +20,93 @@ import api from "../../components/api/api";
 import Loader from "../../components/helpers/Loader";
 import Tag from "../../components/global/Tag";
 import { toast } from "react-toastify";
-import { MdOutlineFileDownloadDone } from "react-icons/md"
-
+import { MdOutlineFileDownloadDone } from "react-icons/md";
 
 const SeekerJobPage = () => {
-  const onlyUrl = (url) => {
-    const splitUrl = url.split("https://");
-    if (splitUrl.length < 2) return url;
-    return splitUrl[splitUrl.length - 1];
-  };
+
 
   const [jobInfos, setJobInfos] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [moreJobs, setMorejobs] = useState(null);
+  const [moreJobs, setMorejobs] = useState([]);
   const [isBookmark, setIsBookmark] = useState(false);
+  const [profile, setProfile] = useState(null); // null = no profile
   const [openSeekerPopup, setSeekerPopup] = useState(false);
   const { user } = useContext(AuthContext);
   const { id } = useParams();
 
-  const checkBookmark = async () => {
-    const getBookmark = await api.get("/api/bookmarks");
-    const isOnBookmark = getBookmark.data.data;
-    const found = isOnBookmark.find((j) => j.jobId == id);
-    if (found) {
-      console.log("Bookmark xa");
-
-      setIsBookmark(true);
-    }
-  };
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await api.get(`/api/jobs/${id}`);
-        const getJobs = await api.get(
-          `/api/companies/${res.data.data.companyId}`,
-        );
+        setLoading(true);
 
-        const onlyJobs = getJobs.data.data.jobs;
-        const filterJobs = onlyJobs.filter((e) => e.id != id);
-        setJobInfos(res.data.data);
-        checkBookmark();
-        setMorejobs(filterJobs);
+        const [jobRes, bookmarksRes, profileRes] = await Promise.all([
+          api.get(`/api/jobs/${id}`),
+          api.get("/api/bookmarks").catch(() => null),
+          api.get("/api/users/profile").catch((err) => {
+            if (err.response?.status === 404) return null;
+          }),
+        ]);
+
+        const job = jobRes.data.data;
+        setJobInfos(job);
+
+        const bookmarks = bookmarksRes?.data?.data || [];
+        setIsBookmark(bookmarks.some((j) => j.jobId == id));
+
+        setProfile(profileRes?.data?.data ?? null);
+
+        // Company jobs (depends on companyId)
+        if (job.companyId) {
+          const companyRes = await api.get(`/api/companies/${job.companyId}`);
+          const onlyJobs = companyRes.data.data.jobs || [];
+          setMorejobs(onlyJobs.filter((e) => e.id != id));
+        } else {
+          setMorejobs([]);
+        }
       } catch (err) {
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchData();
+
+    if (id) fetchData();
   }, [id]);
-  if (loading) return <Loader />;
+
+  if (loading)
+    return (
+      <main className="flex justify-center items-center">
+        <Loader />
+      </main>
+    );
 
   const checkUser = () => {
-    return user && user.role === "SEEKER";
-  };
+    return user && user.role === "SEEKER" && profile;
+  }
+
   const openApply = () => {
-    if (checkUser()) {
-      setSeekerPopup((prev) => !prev);
-    } else {
-      return alert("Not allowed, please login");
+    if (!checkUser()) {
+      toast.error("Not allowed, please login / complete profile");
+      return;
     }
+    setSeekerPopup((prev) => !prev);
   };
+
   const saveJob = async () => {
-    if (!checkUser()) return alert("Not allowed, please login");
+    if (!checkUser()) {
+      toast.error("Not allowed, please login / complete profile");
+      return;
+    }
     try {
       if (isBookmark) {
         await api.delete(`/api/bookmarks/jobs/${id}`);
-        toast.error("bookmarked removed successfully.");
+        toast.error("Bookmark removed successfully.");
+        setIsBookmark(false);
       } else {
         await api.post(`/api/bookmarks/jobs/${id}`);
         toast.success("Bookmarked successfully.");
+        setIsBookmark(true);
       }
-      setIsBookmark(false)
-      checkBookmark();
     } catch (err) {
       toast.warning("Cannot bookmark at the moment.");
     }
@@ -99,7 +114,13 @@ const SeekerJobPage = () => {
 
   return (
     <main>
-      {openSeekerPopup && <SeekerApplyPopup setSeekerPopup={setSeekerPopup} />}
+      {openSeekerPopup && (
+        <SeekerApplyPopup
+          setSeekerPopup={setSeekerPopup}
+          jobId={id}
+          resume={profile?.resumeUrl}
+        />
+      )}
 
       <section className="flex gap-5">
         <div className=" flex flex-col gap-4 my-4 py-6 w-[75%]">
@@ -146,54 +167,53 @@ const SeekerJobPage = () => {
                 <Button onClick={openApply} type="button" text={"Apply now"} />
               </div>
               <div className="h-10">
-              
-                  <Button
-                    type="button"
-                    btnType="secondary"
-                    onClick={saveJob}
-                    text={
-                      !isBookmark?
-                     ( <>
+                <Button
+                  type="button"
+                  btnType="secondary"
+                  onClick={saveJob}
+                  text={
+                    !isBookmark ? (
+                      <>
                         <FaRegBookmark size={16} className="mr-1" />
                         Save Job
-                      </>):<>
-                         <MdOutlineFileDownloadDone size={16} className="mr-1"/> Saved
                       </>
-                    }
-                  />
-               
+                    ) : (
+                      <>
+                        <MdOutlineFileDownloadDone size={16} className="mr-1" />{" "}
+                        Saved
+                      </>
+                    )
+                  }
+                />
               </div>
             </div>
           </div>
 
-          {/* About  div*/}
-
+          {/* About */}
           <div className="flex flex-col gap-7 border-gray-200 border-2 px-6 bg-white  py-6 rounded-xl">
             <div className="flex flex-col gap-3">
-              <h2 className="font-bold text-lg text-gray-900">
-                About the role
-              </h2>
+              <h2 className="font-bold text-lg text-gray-900">About the role</h2>
               <p className="text-sm leading-relaxed text-gray-600">
                 {jobInfos.description}
               </p>
             </div>
 
-            {/* Skills */}
             <div className="flex flex-col gap-3">
               <h2 className="font-bold text-lg text-gray-900">
                 Required skills
               </h2>
               <div className="flex flex-wrap gap-2">
                 {jobInfos.skills?.split(", ").map((skill, i) => (
-                  <Tag tag={skill} />
+                  <Tag key={i} tag={skill} />
                 ))}
               </div>
             </div>
           </div>
         </div>
+
         <div className="flex flex-col gap-5 my-4 py-6">
           {/* Job overview */}
-          <div className="flex flex-col gap-5 border-2   border-gray-200 bg-white rounded-xl px-5 py-6">
+          <div className="flex flex-col gap-5 border-2 border-gray-200 bg-white rounded-xl px-5 py-6">
             <h2 className="font-bold text-lg text-gray-900">Job Overview</h2>
 
             <div className="flex justify-between items-center">
@@ -253,7 +273,7 @@ const SeekerJobPage = () => {
           />
 
           {/* More from this company */}
-          <div className="flex flex-col gap-5 border-2   border-gray-200 bg-white rounded-xl px-5 py-6">
+          <div className="flex flex-col gap-5 border-2 border-gray-200 bg-white rounded-xl px-5 py-6">
             <h2 className="font-bold text-lg text-gray-900">
               More from this company
             </h2>

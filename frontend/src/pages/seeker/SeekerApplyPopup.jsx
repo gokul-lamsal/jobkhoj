@@ -1,15 +1,37 @@
-import React from "react";
+import React, { useState } from "react";
 import { FiSend } from "react-icons/fi";
 import { IoDocumentTextOutline } from "react-icons/io5";
 import { MdOutlineLocationOn } from "react-icons/md";
 import { RxCross2 } from "react-icons/rx";
 import Button from "../../components/global/Button";
 import { FaExclamationCircle } from "react-icons/fa";
+import { toast } from "react-toastify";
+import api from "../../components/api/api";
 
-function SeekerApplyPopup({setSeekerPopup}) {
+function SeekerApplyPopup({ setSeekerPopup, jobId, resume }) {
+  if (!jobId) return alert("No job to apply")
+  const [coverLetter, setCoverLetter] = useState("")
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      await api.post(`/api/applications/jobs/${jobId}`, { message: coverLetter })
+      toast.success("Applied to job succesfully.")
+    } catch (err) {
+      console.log(err);
+      if (err.response?.status === 409) {
 
+        toast.error("You have already applied for this job.")
+        return
+      }
+      toast.error("Please try again later.")
+
+
+    } finally {
+      setSeekerPopup(false)
+    }
+  }
   return (
-    <form className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <form className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" onSubmit={handleSubmit}>
       <div className="flex max-h-[90vh] w-[35rem] flex-col gap-4 overflow-y-auto rounded-2xl border-2 border-gray-300 bg-white px-4 py-6 shadow-2xl">
         <div className="flex justify-between items-center ">
           <div>
@@ -20,7 +42,7 @@ function SeekerApplyPopup({setSeekerPopup}) {
               <RxCross2
                 size={25}
                 className="cursor-pointer"
-                onClick={()=>setSeekerPopup(false)}
+                onClick={() => setSeekerPopup(false)}
               />{" "}
             </button>
           </div>
@@ -52,6 +74,8 @@ function SeekerApplyPopup({setSeekerPopup}) {
             Cover message
           </p>
           <textarea
+            value={coverLetter}
+            onChange={(e) => setCoverLetter(e.target.value)}
             className="w-full min-h-32 resize-none rounded-xl border-2 border-gray-300 p-3 text-sm text-gray-700 outline-none transition-colors duration-200 focus:border-primary"
           />
           <p className="text-[14px] text-gray-400 font-semibold ">
@@ -61,19 +85,21 @@ function SeekerApplyPopup({setSeekerPopup}) {
         <div className="flex flex-col gap-2">
           <p className="text-[14px] font-semibold text-gray-600">Resume</p>
 
-          <div className="flex items-center gap-3 rounded-xl border-2 border-gray-300 p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
-              <IoDocumentTextOutline size={20} />
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-semibold text-gray-900">
-                jhon-doe-resume.pdf
+          {
+            resume && (<div className="flex items-center gap-3 rounded-xl border-2 border-gray-300 p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
+                <IoDocumentTextOutline size={20} />
               </span>
-              <span className="text-[12px] text-gray-500">
-                Updated 2 days ago · PDF
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-semibold text-gray-900">
+                  {`Your-Resume.${resume.split(".").pop()?.toUpperCase() || "PDF"}`}
+
+
+                </span>
+
               </span>
-            </span>
-          </div>
+            </div>)
+          }
         </div>
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
           <FaExclamationCircle size={18} className="mt-0.5 shrink-0 text-amber-600" />
@@ -85,11 +111,11 @@ function SeekerApplyPopup({setSeekerPopup}) {
         </div>
         <div className="ml-auto  flex gap-2">
           <div>
-            <Button type="button" btnType="secondary" text={<>Cancel</>} onClick={()=>setSeekerPopup(false)} />
+            <Button type="button" btnType="secondary" text={<>Cancel</>} onClick={() => setSeekerPopup(false)} />
           </div>
           <div>
             <Button
-              type="button"
+              type="submit"
               text={
                 <>
                   {" "}

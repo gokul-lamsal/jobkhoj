@@ -181,7 +181,6 @@ const RecentApplication = ({ applicationList, fetchData }) => {
         ))}
       </div>
 
-      {/* Rendered once, outside the list */}
       {openPopup && popupData && (
         <CompanyViewPopup setopenPopup={setopenPopup} data={popupData} />
       )}
@@ -374,7 +373,7 @@ const CompanyDashboard = () => {
               <Button type="button" text={"All jobs"} btnType="secondary" />
             </Link>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col justify-center items-center  h-full gap-2">
             {details.byJobs.length === 0 && (
               <span className="text-center text-gray-400">
                 No applicants yet.

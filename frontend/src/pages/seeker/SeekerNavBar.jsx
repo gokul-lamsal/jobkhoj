@@ -105,13 +105,15 @@ const SeekerProfile = ({ user, logout }) => {
 
           <ul className='mt-2 space-y-1 text-sm font-medium text-gray-700'>
             <li>
-              <button
-                onClick={() => setOpen(prev => !prev)}
-                className='flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 hover:bg-gray-100 hover:text-indigo-600'
-              >
-                <FiUser size={18} className='shrink-0' />
-                <Link to={redirectProfile[user.role]} ><span className='flex-1 text-left'>My profile</span></Link>
-              </button>
+              <Link to={redirectProfile[user.role]} >
+                <button
+                  onClick={() => setOpen(prev => !prev)}
+                  className='flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 hover:bg-gray-100 hover:text-indigo-600'
+                >
+                  <FiUser size={18} className='shrink-0' />
+                  <span className='flex-1 text-left'>My profile</span>
+                </button>
+              </Link>
             </li>
             <li>
               <button
