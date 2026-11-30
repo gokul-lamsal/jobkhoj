@@ -234,7 +234,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "D:\\jobkhoj\\backend\\src\\generated\\client",
+      "value": "C:\\Users\\Shital rai\\Desktop\\job-portal\\jobkhoj\\backend\\src\\generated\\client",
       "fromEnvVar": null
     },
     "config": {
@@ -248,7 +248,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "D:\\jobkhoj\\backend\\prisma\\schema.prisma",
+    "sourceFilePath": "C:\\Users\\Shital rai\\Desktop\\job-portal\\jobkhoj\\backend\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

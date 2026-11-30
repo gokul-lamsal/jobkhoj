@@ -144,11 +144,11 @@ const CompanyApplicants = () => {
           return (
             <ApplicantsCard
               key={applicants.id}
-              name={applicants.user.profile.fullName}
-              initials={getInitials(applicants.user.profile.fullName)}
+              name={applicants.user.profile?.fullName}
+              initials={getInitials(applicants.user.profile?.fullName)}
               email={applicants.user.email}
-              phone={applicants.user.profile.phone}
-              skills={applicants.user.profile.skills.split(",")}
+              phone={applicants.user.profile?.phone}
+              skills={applicants.user.profile?.skills.split(",")}
               id={applicants.id}
               coverletter={applicants.message}
               appliedDate={formattedDate(applicants.appliedAt)}
