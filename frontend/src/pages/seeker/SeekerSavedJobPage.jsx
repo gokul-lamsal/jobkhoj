@@ -39,18 +39,7 @@ const SeekerSavedJobPage = () => {
       </main>
     )
   }
-  const handleBookmark = async (id)=>{
-    try{
-     await api.delete(`/api/bookmarks/jobs/${id}`);
-     toast.success("bookmarked removed successfully.")
-    }
-    catch(err){
-     toast.warning("cannot remove bookmarked job.")
-    }
-    finally{
-     fetchData();
-    }
-  }
+ 
   return (
     <main>
 
@@ -79,13 +68,12 @@ const SeekerSavedJobPage = () => {
                 title={job.title}
                 company={job.company.name}
                 companyInitials={getInitials(job.company.name)}
-                logoColor={job.logoColor}
                 location={job.location}
                 salary={job.salary}
                 type={job.type}
                 skills={job.skills.split(", ")}
                 postedAgo={formattedDate(job.createdAt)}
-                onToggleBookmark={()=>handleBookmark(job.id)}
+                onToggleBookmark={fetchData}
                 bookmarked={true}
               />
             );
