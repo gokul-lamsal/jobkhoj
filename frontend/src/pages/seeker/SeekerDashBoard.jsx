@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   FaAngleRight,
   FaArrowRight,
@@ -6,17 +6,31 @@ import {
   FaLocationArrow,
   FaRegBookmark,
   FaRegCircleCheck,
+  FaRupeeSign,
 } from "react-icons/fa6";
 import { FiClock, FiDollarSign } from "react-icons/fi";
 import { IoDocumentTextOutline } from "react-icons/io5";
-import { Link } from "react-router-dom";
-import { badgeType, gradients } from "../../components/helpers/ColorAndBadge";
-import { MdLogout, MdOutlineAddLocationAlt, MdOutlineLocationOn } from "react-icons/md";
+import { Link, useParams } from "react-router-dom";
+import {
+  badgeType,
+  formattedDate,
+  getInitials,
+  gradients,
+} from "../../components/helpers/ColorAndBadge";
+import {
+  MdLogout,
+  MdOutlineAddLocationAlt,
+  MdOutlineLocationOn,
+} from "react-icons/md";
 import Badge from "../../components/global/Badge";
 import { LuBuilding, LuUserRound } from "react-icons/lu";
 import { SeekerResume } from "./SeekerProfile";
 import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-toastify";
+import api from "../../components/api/api";
+import Loader from "../../components/helpers/Loader";
+import { TbCurrencyRupeeNepalese } from "react-icons/tb";
+import ErrorLoader from "../../components/helpers/ErrorLoader";
 
 export const StatsCard = ({
   bg = "",
@@ -47,11 +61,11 @@ function SeekerDashBoard() {
     if (splitUrl.length < 2) return url;
     return splitUrl[splitUrl.length - 1];
   };
-  const { logout } = useContext(AuthContext)
+  const { logout } = useContext(AuthContext);
   const handleLogout = () => {
-    logout()
-    toast.success("Logged out successfully.", { toastId: "logout-success" })
-  }
+    logout();
+    toast.success("Logged out successfully.", { toastId: "logout-success" });
+  };
 
   const [jobInfo, setJobInfo] = useState({
     jobs: [
@@ -158,31 +172,97 @@ function SeekerDashBoard() {
     ],
   });
 
+  const [loading, setLoading] = useState(true);
+  const { id } = useParams();
+
+  const [profileInfo, setProfileInfo] = useState(null);
+  const [error, setError] = useState(false);
+  const [statusInfo, setStatusInfo] = useState(null);
+  const [jobInfos, setJobInfos] = useState(null);
+  const [companies, setCompanies] = useState(null);
+  const [savedJob, setSavedJob] = useState(null);
+  const [notification, setNotification] = useState(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [
+          profileRes,
+          statusRes,
+          jobRes,
+          companyRes,
+          savedJobRes,
+          notificationRes,
+        ] = await Promise.all([
+          api.get("/api/users/profile"),
+          api.get(`/api/applications/my?limit=100`),
+          api.get(`/api/jobs?page=1&limit=3`),
+          api.get("/api/companies"),
+          api.get("/api/bookmarks"),
+          api.get(`/api/notifications`),
+        ]);
+
+        setProfileInfo(profileRes.data.data);
+        setStatusInfo(statusRes.data.data);
+        setJobInfos(jobRes.data.data);
+        setCompanies(companyRes.data.data.slice(0, 3));
+        setSavedJob(savedJobRes.data.data);
+        setNotification(notificationRes.data.data.slice(0, 3));
+      } catch (err) {
+        if (err.response?.status === 404) {
+          setError(true);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  if (loading)
+    return (
+      <main className="flex justify-center items-center">
+        <Loader />
+      </main>
+    );
+  if (error) {
+    return (
+      <main className="flex justify-center items-center">
+        <ErrorLoader
+          message="Please create your seeker profile first."
+          title={"No seeker profile found"}
+        />
+      </main>
+    );
+  }
+  const getStatus = (status) => {
+    return statusInfo?.filter((e) => e.status === status).length || 0;
+  };
   const stats = [
     {
       label: "Applications",
-      value: 12,
+      value: statusInfo?.length || 0,
       color: "text-blue-600",
       bg: "bg-blue-200",
       Icon: IoDocumentTextOutline,
     },
     {
       label: "Pending",
-      value: 7,
+      value: getStatus("PENDING"),
       color: "text-orange-600",
       bg: "bg-orange-200",
       Icon: FiClock,
     },
     {
       label: "Accepted",
-      value: 3,
+      value: getStatus("ACCEPTED"),
       color: "text-green-600",
       bg: "bg-green-200",
       Icon: FaRegCircleCheck,
     },
     {
       label: "saved jobs",
-      value: 8,
+      value: savedJob?.length || 0,
       color: "text-purple-600",
       bg: "bg-purple-200",
       Icon: FaRegBookmark,
@@ -202,10 +282,10 @@ function SeekerDashBoard() {
           <div className="flex flex-col gap-1">
             <p className="text-white text-md font-bold">{formatted}</p>
             <h1 className="text-white text-3xl font-bold">
-              Good morning, John
+              Good morning, {profileInfo.fullName}
             </h1>
             <p className="text-white text-md">
-              You have 7 pending applications and 2 unread notifications.
+              You have {getStatus("PENDING")} pending applications.
             </p>
           </div>
           <div>
@@ -254,19 +334,19 @@ function SeekerDashBoard() {
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-1 gap-5 ">
-              {jobInfo.jobs.map((job, i) => {
+              {jobInfos.map((job, i) => {
                 return (
                   <Link
-                    to={"/seeker/browse/1"}
+                    to={`/seeker/browse/${job.id}`}
                     key={i}
                     className=" py-4 group px-5 flex flex-col gap-4 bg-white cursor-pointer rounded-2xl hover:scale-102 transition-all duration-200 "
                   >
                     <div className="flex justify-between ">
                       <div className="flex gap-4 items-center">
                         <div
-                          className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[job.accentColor]}`}
+                          className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[job.type]}`}
                         >
-                          {job.initials}
+                          {getInitials(job.title)}
                         </div>
                         <div className="flex flex-col gap-1 ">
                           <div className="flex gap-2">
@@ -275,15 +355,15 @@ function SeekerDashBoard() {
                             </h3>
                             <div className="shrink-0">
                               <Badge
-                                type={badgeType[job.jobType.toLowerCase()]}
-                                text={job.jobType}
+                                type={badgeType[job.type]}
+                                text={job.type}
                               />
                             </div>
                           </div>
                           <div className="text-gray-400 flex text-sm gap-4 items-center">
                             <div>
                               <span className=" text-sm  -mt-0.5 font-semibold text-gray-400">
-                                {job.company}
+                                {job.company.name}
                               </span>
                             </div>
                             <div className="flex items-center gap-0.5">
@@ -292,9 +372,9 @@ function SeekerDashBoard() {
                               </span>
                               <span>{job.location}</span>
                             </div>
-                            <div className="flex items-center gap-0.5">
+                            <div className="flex items-center gap-1">
                               <span>
-                                <FiDollarSign size={17} />
+                                <TbCurrencyRupeeNepalese size={17} />
                               </span>
                               <span>{job.salary}</span>
                             </div>
@@ -339,16 +419,16 @@ function SeekerDashBoard() {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-4">
-              {jobInfo.companies.map((companyInfo, i) => (
+              {companies.map((companyInfo, i) => (
                 <div
                   key={i}
                   className="flex flex-col gap-6 border border-gray-300 rounded-2xl px-4 py-8"
                 >
                   <div className="flex gap-3">
                     <div
-                      className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[companyInfo.accentColor]}`}
+                      className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients["blue"]}`}
                     >
-                      {companyInfo.initials}
+                      {getInitials(companyInfo.name)}
                     </div>
                     <div className="flex flex-col">
                       <h3 className="font-bold -mt-0.5 ml-0.5 text-lg">
@@ -357,14 +437,7 @@ function SeekerDashBoard() {
                       <div className="flex gap-1 items-center -mt-0.5 text-sm text-gray-500">
                         <MdOutlineAddLocationAlt size={16} />
                         <div>
-                          {companyInfo.location.isRemote ? (
-                            <span>Remote</span>
-                          ) : (
-                            <span>
-                              {companyInfo.location.city},{" "}
-                              {companyInfo.location.country}
-                            </span>
-                          )}
+                          <span>{companyInfo.location}</span>
                         </div>
                       </div>
                     </div>
@@ -459,17 +532,19 @@ function SeekerDashBoard() {
                   <Badge text={"● Live"} type={"success"} />
                 </span>
               </div>
-              <div>
-                <span className="text-purple-700  hover:underline cursor-pointer font-semibold">
-                  View all
-                </span>
-              </div>
+              <Link to={"/seeker/notification"}>
+                <div>
+                  <span className="text-purple-700  hover:underline cursor-pointer font-semibold">
+                    View all
+                  </span>
+                </div>
+              </Link>
             </div>
             <div className="flex flex-col">
-              {jobInfo.notification.map((info, i) => (
+              {notification.map((info, i) => (
                 <div className="flex gap-4 px-2 py-4">
                   <div>
-                    {info.isRead && (
+                    {!info.isRead && (
                       <div className="w-2 h-2 mt-2 rounded-full bg-purple-600">
                         {" "}
                       </div>
@@ -479,7 +554,7 @@ function SeekerDashBoard() {
                     <h1 className="text-md font-semibold">{info.title}</h1>
                     <p className="text-gray-400 text-sm">{info.message}</p>
                     <span className="text-gray-400 text-sm">
-                      {info.createdAt}
+                      {formattedDate(info.createdAt)}
                     </span>
                   </div>
                 </div>
