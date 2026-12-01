@@ -7,12 +7,13 @@ import Tag from '../global/Tag';
 import Button from '../global/Button';
 import { badgeType, gradients } from './ColorAndBadge';
 import { Link } from 'react-router-dom';
+import api from '../api/api';
+import { toast } from 'react-toastify';
 
 const PostedJobCard = ({
     title,
     company,
     companyInitials,
-    logoColor = "purple",
     location,
     salary,
     type,
@@ -22,23 +23,40 @@ const PostedJobCard = ({
     onToggleBookmark,
     id
 }) => {
-    
+
     const [Isbookmarked, setIsBookMarked] = useState(bookmarked)
-    const changeBookmarkState = () => {
-        setIsBookMarked(prev => !prev)
+    const handleBookmark = async () => {
+        try {
+            if (Isbookmarked) {
+                await api.delete(`/api/bookmarks/jobs/${id}`);
+                setIsBookMarked(false)
+                toast.error("Bookmark removed successfully.");
+            } else {
+                await api.post(`/api/bookmarks/jobs/${id}`);
+                setIsBookMarked(true)
+
+                toast.success("Bookmarked successfully.");
+            }
+        } catch (err) {
+            toast.warning("Cannot bookmark at the moment.");
+        } finally {
+            if (onToggleBookmark) {
+                onToggleBookmark()
+            }
+        }
     }
 
     return (
         <div className=' py-4 px-5 flex flex-col gap-4 border-2 border-gray-300 bg-white cursor-pointer hover:scale-105 hover:shadow shrink transition-all duration-200 ease-out min-h-fit h-55 rounded-2xl'>
             <div className='flex gap-4 '>
-                <div className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[logoColor]}`} >
+                <div className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[type]}`} >
                     {companyInitials}
                 </div>
                 <div className='flex flex-col '>
                     <h3 className='font-bold -mt-0.5 text-lg'>{title}</h3>
                     <span className=' text-sm  -mt-0.5 font-semibold text-gray-400'>{company}</span>
                 </div>
-                <button onClick={onToggleBookmark} className={`ml-auto self-start border font-bold ${Isbookmarked ? "border-blue-600  text-blue-700" : "border-gray-400 text-gray-600"} cursor-pointer p-2 rounded-xl`}>
+                <button onClick={handleBookmark} className={`ml-auto self-start border font-bold ${Isbookmarked ? "border-blue-600  text-blue-700" : "border-gray-400 text-gray-600"} cursor-pointer p-2 rounded-xl`}>
 
                     {Isbookmarked ? (<FaBookmark size={22} />) : (<FaRegBookmark size={22} />)}
 
@@ -77,10 +95,10 @@ const PostedJobCard = ({
             {/* Time */}
             <div className='flex justify-between items-center'>
                 <div className='flex items-center gap-1 text-gray-500 text-sm'>
-                  <MdOutlineHistory size={18}/>  
-                  <span>{postedAgo}</span>
+                    <MdOutlineHistory size={18} />
+                    <span>{postedAgo}</span>
                 </div>
-                <Link to={id ? `../browse/${id}`:""}>
+                <Link to={id ? `../browse/${id}` : ""}>
                     <div className='h-10  text-center'>
                         <Button type='button' text={"Apply now"} />
                     </div>

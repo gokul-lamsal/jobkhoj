@@ -10,9 +10,9 @@ export const gradients = {
   SEEKER: "from-purple-600 to-purple-900",
   COMPANY: "from-blue-600 to-blue-900",
   ADMIN: "from-orange-300 to-orange-700",
-   PART_TIME: "from-amber-500 to-orange-700",
+  PART_TIME: "from-amber-500 to-orange-700",
   FULL_TIME: "from-blue-600 to-blue-900",
-  INTERNSHIP: "from-indigo-600 to-indigo-900",
+  INTERNSHIP: "from-fuchsia-600 to-fuchsia-900",
   CONTRACT: "from-emerald-600 to-emerald-900",
 };
 
@@ -61,10 +61,10 @@ export const getInitials = (title) => {
 
 
 export const SKILL_OPTIONS = [
-    { value: "HTML", label: "HTML" },
-    { value: "CSS", label: "CSS" },
-    { value: "JavaScript", label: "JavaScript" },
-    { value: "React", label: "React" },
-    { value: "Tailwind", label: "Tailwind" },
-    { value: "Node.js", label: "Node.js" },
-  ]
+  { value: "HTML", label: "HTML" },
+  { value: "CSS", label: "CSS" },
+  { value: "JavaScript", label: "JavaScript" },
+  { value: "React", label: "React" },
+  { value: "Tailwind", label: "Tailwind" },
+  { value: "Node.js", label: "Node.js" },
+]

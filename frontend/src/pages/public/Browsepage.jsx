@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import SearchBar from '../../components/helpers/SearchBar'
 import { VscSettingsCompact } from 'react-icons/vsc'
 import { FiMapPin } from 'react-icons/fi'
@@ -7,105 +7,85 @@ import { ImCross } from 'react-icons/im'
 
 import PostedJobCard from '../../components/helpers/PostedJobCard'
 import Loader from '../../components/helpers/Loader'
+import api from '../../components/api/api'
+import { formattedDate, getInitials } from '../../components/helpers/ColorAndBadge'
+import { toast } from 'react-toastify'
 const Browsepage = () => {
-  const [postedJobs, setPostedJobs] = useState([
-    {
-      id: 1,
-      title: "Frontend Developer",
-      company: "TechCorp Pvt Ltd",
-      companyInitials: "TC",
-      logoColor: "indigo",
-      location: "Lalitpur, Nepal",
-      salary: "NPR 50k-70k",
-      type: "Full time",
-      skills: ["React", "Tailwind", "REST"],
-      postedAgo: "2d ago",
-      bookmarked: false,
-    },
-    {
-      id: 2,
-      title: "Backend Intern",
-      company: "TechCorp Pvt Ltd",
-      companyInitials: "TC",
-      logoColor: "purple",
-      location: "Lalitpur, Nepal",
-      salary: "NPR 15k-20k",
-      type: "Internship",
-      skills: ["Node.js", "MySQL", "Express"],
-      postedAgo: "3d ago",
-      bookmarked: false,
-    },
-    {
-      id: 3,
-      title: "Full Stack Engineer",
-      company: "InnoLabs",
-      companyInitials: "IL",
-      logoColor: "blue",
-      location: "Kathmandu, Nepal",
-      salary: "NPR 80k-120k",
-      type: "Full time",
-      skills: ["React", "Node.js", "Prisma"],
-      postedAgo: "4d ago",
-      bookmarked: false,
-    },
-    {
-      id: 4,
-      title: "UI/UX Designer",
-      company: "InnoLabs",
-      companyInitials: "IL",
-      logoColor: "blue",
-      location: "Kathmandu, Nepal",
-      salary: "NPR 40k",
-      type: "Contract",
-      skills: ["Figma", "Prototyping"],
-      postedAgo: "5d ago",
-      bookmarked: false,
-    },
-    {
-      id: 5,
-      title: "DevOps Intern",
-      company: "Global Solutions",
-      companyInitials: "GS",
-      logoColor: "emerald",
-      location: "Remote",
-      salary: "NPR 20k",
-      type: "Internship",
-      skills: ["Docker", "Linux", "CI/CD"],
-      postedAgo: "1w ago",
-      bookmarked: false,
-    },
-    {
-      id: 6,
-      title: "Python Developer",
-      company: "Global Solutions",
-      companyInitials: "GS",
-      logoColor: "emerald",
-      location: "Remote",
-      salary: "USD 2k-3k",
-      type: "Full time",
-      skills: ["Python", "Django", "AWS"],
-      postedAgo: "1w ago",
-      bookmarked: false,
-    },
-  ])
+  const [postedJobs, setPostedJobs] = useState(null)
+  const [bookmarks, setBookmarks] = useState([])
+
   const [isLoading, setIsLoading] = useState(true)
   const [filter, setFilter] = useState({
     type: "",
     location: "",
     salary: "",
-    keyword: "",
-    mode: ""
+    search: "",
   })
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        const [{ data: jobData }, { data: bData }] = await Promise.all([
+          api.get("http://localhost:5000/api/jobs?page=1&limit=100"),
+          api.get("/api/bookmarks")
+        ])
+
+        setPostedJobs(jobData.data)
+        setBookmarks(bData.data.map(e => e.jobId))
+        setIsLoading(false)
+      } catch (err) {
+        console.log("Err at browse page", err);
+
+      }
+
+
+    }
+    fetchJobs()
+  }, [])
+  useEffect(() => {
+    handleFetch()
+
+  }, [filter])
+
   const filterChange = (e) => {
     setFilter(prev => ({ ...prev, [e.target.name]: e.target.value }))
-    console.log(filter);
+
+  }
+  const SalaryfilterChange = (e) => {
+    const { name, value } = e.target;
+
+    setFilter(prev => ({
+      ...prev,
+      [name]: name === "salary" && `${Number(value) / 1000}k`
+
+    }));
+  };
+  const handleFetch = async (e) => {
+    const createParams =
+      Object.fromEntries(
+        Object.entries(filter).filter(([key, value]) => value !== "")
+      )
+    try {
+
+      console.log(createParams);
+      const { data: fetchSearchData } = await api.get(`http://localhost:5000/api/jobs?page=1&limit=100`, { params: createParams })
+      setPostedJobs(fetchSearchData.data)
+
+
+    } catch (err) {
+
+    }
+
+
+
 
   }
   return (
     <main>
       {/* search bar */}
       <section className='bg-white mb-5 py-4 h-30 border-b-2 flex items-center justify-center gap-3 border-slate-200/70   text-center'>
-        <SearchBar onChange={filterChange} filter={filter} setFilter={setFilter} />
+        <form onSubmit={handleFetch}>
+          <SearchBar onChange={filterChange} filter={filter} setFilter={setFilter} />
+        </form>
       </section>
       {/* Result section */}
       <section className='flex gap-8 my-5 mb-15 '>
@@ -141,7 +121,7 @@ const Browsepage = () => {
             </h2>
             <ul className='mt-3 flex flex-col gap-2 ml-2'>
               {
-                ["internship", "full_time", "part_time", "contract"].map((job) => {
+                ["INTERNSHIP", "FULL_TIME", "PART_TIME", "CONTRACT"].map((job) => {
                   return (
                     <li className='flex  items-center gap-2 text-[15px] font-semibold text-gray-600' key={job}>
                       <input
@@ -205,8 +185,8 @@ const Browsepage = () => {
               <div className="relative">
                 <TbCurrencyRupeeNepalese className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
-                  onChange={filterChange}
                   value={filter.salary}
+                  onChange={SalaryfilterChange}
                   type="text"
                   inputMode="numeric"
                   name="salary"
@@ -253,12 +233,26 @@ const Browsepage = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {postedJobs?.map((job) => (
-                <PostedJobCard
-                  key={job.id}
-                  {...job}
-                />
-              ))}
+              {postedJobs?.map((job) => {
+                const isBookmark = bookmarks.includes(job.id);
+
+                return (
+                  <PostedJobCard
+                    key={job?.id}
+                    id={job?.id}
+                    title={job?.title ?? ""}
+                    company={job?.company?.name ?? ""}
+                    companyInitials={getInitials(job?.company?.name ?? "")}
+                    location={job?.location ?? ""}
+                    salary={job?.salary ?? ""}
+                    type={job?.type ?? ""}
+                    skills={job?.skills?.split(", ") ?? []}
+                    postedAgo={job?.createdAt ? formattedDate(job.createdAt) : ""}
+                    onToggleBookmark={() => handleBookmark(job?.id)}
+                    bookmarked={isBookmark}
+                  />
+                );
+              })}
             </div>
           )}
         </div>

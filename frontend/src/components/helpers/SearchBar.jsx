@@ -52,7 +52,7 @@ export const SearchDropDown = ({ selectedType, setSelectedType, dropDownOptions,
     );
 };
 
-const SearchBar = ({ onChange, filter = { keyword: "", location: "" } }) => {
+const SearchBar = ({ onChange, filter = { search: "", location: "" } }) => {
     const [selectedType, setSelectedType] = useState(null)
     return (
         <div className=" max-w-280 bg-white border gap-4 border-gray-200 shadow-lg shadow-indigo-100 p-2 rounded-xl flex items-center ">
@@ -61,9 +61,9 @@ const SearchBar = ({ onChange, filter = { keyword: "", location: "" } }) => {
                 <input
                     type="text"
                     placeholder="Job title, skill or keyword"
-                    name='keyword'
+                    name='search'
                     className="w-full min-w-0 py-2 outline-none text-sm text-gray-700 placeholder:text-gray-400"
-                    value={filter.keyword}
+                    value={filter.search}
                     onChange={onChange}
                 />
             </div>
@@ -81,12 +81,7 @@ const SearchBar = ({ onChange, filter = { keyword: "", location: "" } }) => {
                 />
             </div>
 
-            <div className="w-[10rem] shrink-0 pl-2 pr-2 border-l border-gray-200">
-                <div className="w-full relative   text-sm text-gray-700 outline-none bg-transparent cursor-pointer">
-
-                    <SearchDropDown selectedType={selectedType} title={"Work mode"} dropDownOptions={["Remote", "On-site", "All"]} setSelectedType={setSelectedType} />
-                </div>
-            </div>
+            
 
             <div className="w-[8rem] ">
                 <Button text={"Search"} />
