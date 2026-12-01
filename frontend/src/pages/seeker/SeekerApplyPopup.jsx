@@ -14,7 +14,7 @@ function SeekerApplyPopup({ setSeekerPopup, jobId, resume }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await api.post(`/api/applications/jobs/${jobId}`, { message: coverLetter })
+      await api.post(`/api/applications/jobs/${jobId}`, { message: coverLetter,resume:resume })
       toast.success("Applied to job succesfully.")
     } catch (err) {
       console.log(err);

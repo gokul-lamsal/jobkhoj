@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import Badge from "../../components/global/Badge";
 import { FiUser, FiPhone, FiPlus } from "react-icons/fi";
 import { IoLocationOutline } from "react-icons/io5";
@@ -16,30 +16,59 @@ import Select from "react-dropdown-select";
 import { MdOutlineFileDownload } from "react-icons/md";
 
 
-export const SeekerResume = ({ resume, onResumeUpdate }) => {
-  const redirectUrl = resume ? import.meta.env.VITE_API_URL + resume : null;
+export const SeekerResume = () => {
+
+  const [resume, setResume] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const loadResume = useCallback(async () => {
+    try {
+      const { data } = await api.get("/api/users/profile");
+      setResume(data?.data?.resumeUrl ?? null);
+    } catch {
+      setResume(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadResume();
+  }, [loadResume]);
 
   const handleResumeUpload = async (e) => {
-    const f = e.target.files[0];
+    const f = e.target.files?.[0];
+    e.target.value = "";
+
+    if (!f) return;
 
     const formData = new FormData();
     formData.append("resume", f);
 
+    setIsUploading(true);
     try {
       const res = await api.post("/api/users/profile/resume", formData);
-      toast.success("Resume uploaded");
-      if (onResumeUpdate && res.data?.data?.resumeUrl) {
-        onResumeUpdate(res.data.data.resumeUrl);
+      const nextUrl = res.data?.data?.resumeUrl;
+
+      if (nextUrl) {
+        setResume(nextUrl);
+      } else {
+        await loadResume();
       }
+      toast.success("Resume uploaded");
     } catch (err) {
       toast.error(err.response?.data?.message || "Upload failed");
     } finally {
-      e.target.value = "";
+      setIsUploading(false);
     }
   };
 
+   const redirectUrl = resume ? import.meta.env.VITE_API_URL + resume : null;
+
+
   const fileName = resume
-    ? `Your-Resume.${resume.split(".").pop()?.toUpperCase() || "PDF"}`
+    ? `Your-Resume.${resume.split("/").pop()?.split(".").pop()?.toUpperCase() || "PDF"}`
     : "No file chosen";
 
   return (
@@ -55,7 +84,7 @@ export const SeekerResume = ({ resume, onResumeUpdate }) => {
 
         <label htmlFor="resume-upload" className="text-[12px] cursor-pointer flex-1 min-w-0 pr-3">
           <p className="text-sm font-medium text-slate-900 truncate">
-            {fileName}
+            {isLoading ? "Loading..." : fileName}
           </p>
           <input
             accept=".pdf,.doc,.docx"
@@ -64,11 +93,16 @@ export const SeekerResume = ({ resume, onResumeUpdate }) => {
             name="file"
             className="hidden"
             id="resume-upload"
+            disabled={isLoading || isUploading}
           />
           {resume ? (
-            <p className="text-[12px] text-gray-400">Click Replace to update</p>
+            <p className="text-[12px] text-gray-400">
+              {isUploading ? "Uploading..." : "Click Replace to update"}
+            </p>
           ) : (
-            <p className="text-[12px] text-gray-400">Click to upload a file</p>
+            <p className="text-[12px] text-gray-400">
+              {isUploading ? "Uploading..." : "Click to upload a file"}
+            </p>
           )}
         </label>
       </div>
@@ -137,7 +171,6 @@ const SeekerProfile = () => {
   const [Isloading, setIsLoading] = useState(true)
   const [btnIsloading, setBtnIsLoading] = useState(false)
   const [profile, setProfile] = useState(null)
-  const [resume, setResume] = useState(null)
   const [isNewProfile, setIsNewProfile] = useState(false) // tracks if profile doesn't exist yet
   const [skill, setSkill] = useState({
     list: [],
@@ -151,11 +184,10 @@ const SeekerProfile = () => {
       .filter(Boolean);
 
   const applyProfileData = (data) => {
-    const { id, userId, createdAt, updatedAt, user, resumeUrl, skills, ...profileData } = data;
+    const { id, userId, createdAt, updatedAt, user, resumeUrl: _resumeUrl, skills, ...profileData } = data;
     const currentSkills = formatSkills(skills || "");
 
     setProfile(profileData);
-    setResume(resumeUrl);
     setIsNewProfile(false);
     setSkill(prev => ({
       current: currentSkills,
@@ -255,7 +287,7 @@ const SeekerProfile = () => {
             </div>
 
             <div>
-              <SeekerResume resume={resume} onResumeUpdate={(url) => setResume(url)} />
+              <SeekerResume />
             </div>
           </div>
 

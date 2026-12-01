@@ -219,10 +219,12 @@ const CompanyDashboard = () => {
                 params: { limit: 100 },
               })
               .then((res) =>
+                
                 (res.data?.data ?? []).map((a) => ({
+                  
                   job: { id: job.id, title: job.title },
-                  resumeUrl: a.resumeUrl,
-                  skills: a.user?.profile?.skills ?? [],
+                  resumeUrl: a.resumeUrl || a.user.profile.resumeUrl,
+                  skills: a.user?.profile?.skills,
                   message: a.message,
                   status: a.status,
                   appliedAt: a.appliedAt,

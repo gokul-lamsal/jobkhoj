@@ -1,47 +1,74 @@
 import React from 'react'
 import Button from '../../components/global/Button'
-import { FiCheckCircle, FiXCircle, FiBriefcase, FiShield } from "react-icons/fi";
+import { FiCheckCircle, FiXCircle, FiBriefcase, FiShield, FiBell } from "react-icons/fi";
+import { formattedDate } from '../../components/helpers/ColorAndBadge';
 
 const SeekerNotification = () => {
     const notifications = [
         {
-            "id": 1,
-            "type": "accepted",
-            "title": "Application accepted",
-            "message": "Your application for Backend Intern has been accepted.",
-            "time": "5 min ago",
-            "unread": true
+            "id": 9,
+            "userId": 7,
+            "title": "Application Status Updated",
+            "message": "Your application for Frontend Developer has been accepted",
+            "type": "APPLICATION_STATUS_UPDATE",
+            "isRead": false,
+            "createdAt": "2026-11-29T04:12:21.390Z"
         },
         {
-            "id": 2,
-            "type": "rejected",
-            "title": "Application rejected",
-            "message": "Your application for DevOps Intern has been rejected.",
-            "time": "2 days ago",
-            "unread": true
+            "id": 5,
+            "userId": 7,
+            "title": "Application Status Updated",
+            "message": "Your application for MY my  has been accepted",
+            "type": "APPLICATION_STATUS_UPDATE",
+            "isRead": false,
+            "createdAt": "2026-11-28T09:38:54.760Z"
         },
         {
             "id": 3,
-            "type": "job",
-            "title": "New job posted",
-            "message": "InnoLabs posted a new job: React Native Dev.",
-            "time": "3 days ago",
-            "unread": false
+            "userId": 7,
+            "title": "Application Status Updated",
+            "message": "Your application for Backend Intern has been rejected",
+            "type": "APPLICATION_STATUS_UPDATE",
+            "isRead": false,
+            "createdAt": "2026-11-28T09:38:41.793Z"
         },
         {
-            "id": 4,
-            "type": "welcome",
-            "title": "Welcome to Lunar Portal",
-            "message": "Your account is verified. Complete your profile to get noticed. ",
-            "time": "1 week ago",
-            "unread": false
+            "id": 2,
+            "userId": 7,
+            "title": "Application Status Updated",
+            "message": "Your application for Frontend Developer has been rejected",
+            "type": "APPLICATION_STATUS_UPDATE",
+            "isRead": false,
+            "createdAt": "2026-11-28T09:20:21.520Z"
+        },
+        {
+            "id": 1,
+            "userId": 7,
+            "title": "Application Status Updated",
+            "message": "Your application for Frontend Developer has been accepted",
+            "type": "APPLICATION_STATUS_UPDATE",
+            "isRead": false,
+            "createdAt": "2026-11-28T09:20:06.229Z"
         }
     ]
     const iconMap = {
-        accepted: { Icon: FiCheckCircle, bg: "bg-green-100", color: "text-green-600" },
-        rejected: { Icon: FiXCircle, bg: "bg-red-100", color: "text-red-600" },
+        accepted: { Icon: FiCheckCircle, bg: "bg-emerald-100", color: "text-emerald-600" },
+        rejected: { Icon: FiXCircle, bg: "bg-rose-100", color: "text-rose-600" },
         job: { Icon: FiBriefcase, bg: "bg-indigo-100", color: "text-indigo-600" },
         welcome: { Icon: FiShield, bg: "bg-gray-100", color: "text-gray-600" },
+        default: { Icon: FiBell, bg: "bg-slate-100", color: "text-slate-600" },
+    };
+
+    const getKey = (n) => {
+        if (n.type === "APPLICATION_STATUS_UPDATE") {
+            if (n.message.toLowerCase().includes("accepted")) return "accepted";
+            if (n.message.toLowerCase().includes("rejected")) return "rejected";
+        }
+
+        if (n.type === "NEW_JOB") return "job";
+        if (n.type === "SYSTEM") return "welcome";
+
+        return "default";
     };
     return (
         <main>
@@ -71,11 +98,12 @@ const SeekerNotification = () => {
                 <div className="bg-white border w-240  border-gray-300 rounded-2xl shadow-sm overflow-hidden flex flex-col justify-center "
                 >
                     {notifications.map((n, i) => {
-                        const { Icon, bg, color } = iconMap[n.type];
+                        const { Icon, bg, color } = iconMap[getKey(n)];
+
                         return (
                             <div
                                 key={i}
-                                className={`flex items-center border-b border-gray-100 gap-4 px-5 py-4 ${n.unread ? "bg-indigo-50" : "bg-white"
+                                className={`flex items-center border-b border-gray-100 gap-4 px-5 py-4 ${n.isRead ? "bg-white" : "bg-indigo-50"
                                     } `}
                             >
                                 <div
@@ -89,7 +117,7 @@ const SeekerNotification = () => {
                                     <p className="text-sm text-gray-500 truncate">{n.message}</p>
                                 </div>
 
-                                <span className="text-xs text-gray-500 whitespace-nowrap">{n.time}</span>
+                                <span className="text-xs text-gray-500 whitespace-nowrap">{formattedDate(n.createdAt)}</span>
 
                                 {n.unread && <span className="w-2 h-2 rounded-full bg-indigo-600" />}
 

@@ -4,9 +4,91 @@ import { VscSettingsCompact } from 'react-icons/vsc'
 import { FiMapPin } from 'react-icons/fi'
 import { TbCurrencyRupeeNepalese } from 'react-icons/tb'
 import { ImCross } from 'react-icons/im'
-import { postedJobs } from './HomePage'
+
 import PostedJobCard from '../../components/helpers/PostedJobCard'
+import Loader from '../../components/helpers/Loader'
 const Browsepage = () => {
+  const [postedJobs, setPostedJobs] = useState([
+    {
+      id: 1,
+      title: "Frontend Developer",
+      company: "TechCorp Pvt Ltd",
+      companyInitials: "TC",
+      logoColor: "indigo",
+      location: "Lalitpur, Nepal",
+      salary: "NPR 50k-70k",
+      type: "Full time",
+      skills: ["React", "Tailwind", "REST"],
+      postedAgo: "2d ago",
+      bookmarked: false,
+    },
+    {
+      id: 2,
+      title: "Backend Intern",
+      company: "TechCorp Pvt Ltd",
+      companyInitials: "TC",
+      logoColor: "purple",
+      location: "Lalitpur, Nepal",
+      salary: "NPR 15k-20k",
+      type: "Internship",
+      skills: ["Node.js", "MySQL", "Express"],
+      postedAgo: "3d ago",
+      bookmarked: false,
+    },
+    {
+      id: 3,
+      title: "Full Stack Engineer",
+      company: "InnoLabs",
+      companyInitials: "IL",
+      logoColor: "blue",
+      location: "Kathmandu, Nepal",
+      salary: "NPR 80k-120k",
+      type: "Full time",
+      skills: ["React", "Node.js", "Prisma"],
+      postedAgo: "4d ago",
+      bookmarked: false,
+    },
+    {
+      id: 4,
+      title: "UI/UX Designer",
+      company: "InnoLabs",
+      companyInitials: "IL",
+      logoColor: "blue",
+      location: "Kathmandu, Nepal",
+      salary: "NPR 40k",
+      type: "Contract",
+      skills: ["Figma", "Prototyping"],
+      postedAgo: "5d ago",
+      bookmarked: false,
+    },
+    {
+      id: 5,
+      title: "DevOps Intern",
+      company: "Global Solutions",
+      companyInitials: "GS",
+      logoColor: "emerald",
+      location: "Remote",
+      salary: "NPR 20k",
+      type: "Internship",
+      skills: ["Docker", "Linux", "CI/CD"],
+      postedAgo: "1w ago",
+      bookmarked: false,
+    },
+    {
+      id: 6,
+      title: "Python Developer",
+      company: "Global Solutions",
+      companyInitials: "GS",
+      logoColor: "emerald",
+      location: "Remote",
+      salary: "USD 2k-3k",
+      type: "Full time",
+      skills: ["Python", "Django", "AWS"],
+      postedAgo: "1w ago",
+      bookmarked: false,
+    },
+  ])
+  const [isLoading, setIsLoading] = useState(true)
   const [filter, setFilter] = useState({
     type: "",
     location: "",
@@ -140,10 +222,12 @@ const Browsepage = () => {
         </div>
         {/* Result */}
         <div className='grow px-2 py-1'>
-          <div>
-            <h2 className='font-bold text-xl'>{postedJobs.length} jobs found</h2>
-            <span className='text-gray-500  text-[16px]'>Only active jobs from approved companies are shown.</span>
-          </div>
+          {
+            !isLoading && <div>
+              <h2 className='font-bold text-xl'>{postedJobs?.length || 0}  jobs found</h2>
+              <span className='text-gray-500  text-[16px]'>Only active jobs from approved companies are shown.</span>
+            </div>
+          }
           <div className='my-5 flex gap-2 items-center'>
             {
               Object.keys(filter).map((e) => {
@@ -162,15 +246,21 @@ const Browsepage = () => {
               })
             }
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 gap-5 ">
-            {
-              postedJobs.map((job) => {
-                return (
-                  <PostedJobCard key={job.id} id={job.id} title={job.title} company={job.company} companyInitials={job.companyInitials} logoColor={job.logoColor} location={job.location} salary={job.salary} type={job.type} skills={job.skills} postedAgo={job.postedAgo} bookmarked={job.bookmarked} />
-                )
-              })
-            }
-          </div>
+
+          {isLoading ? (
+            <div className="flex items-center min-h-full">
+              <Loader msg="Searching..." />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {postedJobs?.map((job) => (
+                <PostedJobCard
+                  key={job.id}
+                  {...job}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
       </section>

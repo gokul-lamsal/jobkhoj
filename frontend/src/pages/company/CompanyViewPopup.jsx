@@ -6,7 +6,6 @@ import {
 } from "../../components/helpers/ColorAndBadge";
 
 const CompanyViewPopup = ({ setopenPopup, data }) => {
-  console.log(data);
 
   const handleClose = (e) => {
     if (e.target === e.currentTarget) {
@@ -26,7 +25,7 @@ const CompanyViewPopup = ({ setopenPopup, data }) => {
           email={data.email}
           phone={data.phone}
           skills={
-             (data.user?.profile?.skills ?? "")
+             (data?.skills ?? "")
                   .split(",")
                   .map((s) => s.trim())
                   .filter(Boolean)

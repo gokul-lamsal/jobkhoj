@@ -27,6 +27,7 @@ const ApplicantsCard = ({
 
   const isPending = status.toLowerCase() === "pending";
   const isLong = coverletter.length > 90;
+  const redirectUrl = resumeUrl ? import.meta.env.VITE_API_URL + resumeUrl : null;
 
   return (
     <div className="flex min-h-[20rem] cursor-pointer flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-5 transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow">
@@ -102,18 +103,20 @@ const ApplicantsCard = ({
 
       {/* Actions */}
       <div className="mt-auto flex items-center justify-between gap-4">
-        {resumeUrl && <div className="h-10">
-          <Button
-            type="button"
-            text={
-              <>
-                <LuDownload className="mr-1" />
-                <p className="font-bold">Download resume</p>
-              </>
-            }
-            btnType="secondary"
-            classname="text-gray-600!"
-          />
+        {redirectUrl && <div className="h-10">
+          <a href={redirectUrl} target="_blank" rel="noopener noreferrer">
+            <Button
+              type="button"
+              text={
+                <>
+                  <LuDownload className="mr-1" />
+                  <p className="font-bold">Download resume</p>
+                </>
+              }
+              btnType="secondary"
+              classname="text-gray-600!"
+            />
+          </a>
         </div>}
 
         {isPending ? (

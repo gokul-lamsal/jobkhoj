@@ -32,7 +32,7 @@ const CompanyApplicants = () => {
   const fetchData = async () => {
     try {
       const res = await api.get(`/api/jobs/${id}`);
-      const response = await api.get(`/api/applications/jobs/${id}`)
+      const response = await api.get(`/api/applications/jobs/${id}?limit=100`)
       setJobData(res.data.data);
       setApplicantsData(response.data.data);
     } catch (err) {
@@ -153,7 +153,7 @@ const CompanyApplicants = () => {
               coverletter={applicants.message}
               appliedDate={formattedDate(applicants.appliedAt)}
               status={applicants.status}
-              resumeUrl={applicants.resumeUrl}
+              resumeUrl={applicants.resumeUrl || applicants.user.profile.resumeUrl}
               onAccept={() => acceptApplicant(applicants.id)}
               onReject={() => rejectApplicant(applicants.id)}
             />
