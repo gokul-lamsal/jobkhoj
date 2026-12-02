@@ -5,20 +5,24 @@ import { FiUser } from "react-icons/fi";
 import { IoLockClosedOutline } from "react-icons/io5";
 import { LuBuilding } from "react-icons/lu";
 import { MdOutlineMail } from "react-icons/md";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../components/global/Button";
 import api from "../../components/api/api";
 import { toast } from "react-toastify";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [showPass, setShowPass] = useState(false);
-  const [form, setForm] = useState({
-    role: "SEEKER",
-    email: "",
-    password: "",
-  });
-  const [isLoading, setIsLoading] = useState(false);
+  const type = searchParams.get("type");
+const checkValid = ["company", "seeker"].includes(type);
+
+const [form, setForm] = useState({
+  role: checkValid ? type.toUpperCase() : "SEEKER",
+  email: "",
+  password: "",
+}); 
+const [isLoading, setIsLoading] = useState(false);
   const validationInit = {
     isError: false,
     email: "",
@@ -89,7 +93,7 @@ const RegisterPage = () => {
           Choose how you want to use Lunar Portal.
         </p>
       </div>
-      <div className="flex justify-center items-center gap-3 ">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {chooseRole.map((e) => {
           return (
             <div
@@ -100,11 +104,11 @@ const RegisterPage = () => {
                   role: e.role,
                 }))
               }
-              className={`border-2 transition-all duration-500 ease-out  ${form.role === e.role ? "border-indigo-600 ring-indigo-100 ring-4 bg-indigo-400/10" : "border-gray-200"} p-2 rounded-xl flex gap-4 items-center cursor-pointer`}
+              className={`border-2 transition-all duration-500 ease-out  ${form.role === e.role ? "border-indigo-600 ring-indigo-100 ring-4 bg-indigo-400/10" : "border-gray-200"} p-2 rounded-xl flex gap-3 sm:gap-4 items-center cursor-pointer`}
             >
               <div>
                 <h1
-                  className={`w-13 h-13 rounded-2xl text-white flex justify-center items-center ${form.role === e.role ? "bg-indigo-600" : "bg-indigo-100/70"} `}
+                  className={`h-11 w-11 shrink-0 rounded-xl text-white flex justify-center items-center sm:h-13 sm:w-13 sm:rounded-2xl ${form.role === e.role ? "bg-indigo-600" : "bg-indigo-100/70"} `}
                 >
                   <e.icon
                     color={form.role === e.role ? "white" : "grey"}
@@ -112,16 +116,16 @@ const RegisterPage = () => {
                   />
                 </h1>
               </div>
-              <div className="flex flex-col">
-                <h1 className="text-xl font-bold ">{e.title}</h1>
-                <p className="text-sm text-gray-700">{e.description}</p>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <h1 className="text-base font-bold sm:text-xl ">{e.title}</h1>
+                <p className="text-xs text-gray-700 sm:text-sm">{e.description}</p>
               </div>
               <div>
                 <input
                   type="radio"
                   name="role"
                   value={e.role}
-                  className="cursor-pointer size-5 outline-none accent-indigo-700 "
+                  className="cursor-pointer size-5 shrink-0 outline-none accent-indigo-700 "
                   onChange={handleChange}
                   checked={form.role === e.role}
                 />
@@ -130,16 +134,16 @@ const RegisterPage = () => {
           );
         })}
       </div>
-      <div className="border border-gray-400 rounded-lg p-2.5 cursor-pointer">
+      {/* <div className="border border-gray-400 rounded-lg p-2.5 cursor-pointer">
         <p className="flex items-center justify-center text-md text-gray-700 gap-2">
           <FcGoogle size={25} />
           Continue with Google
         </p>
-      </div>
+      </div> */}
       <div className="flex items-center justify-center gap-4">
-        <div className="w-[30%] border text-gray-400"></div>
-        <p className="text-[13px] text-gray-600">or sign up with email</p>
-        <div className="w-[30%] border text-gray-400"></div>
+        <div className="min-w-0 flex-1 border text-gray-400"></div>
+        <p className="text-[13px] text-gray-600 whitespace-nowrap text-center">or sign up with email</p>
+        <div className="min-w-0 flex-1 border text-gray-400"></div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-1">
@@ -168,7 +172,7 @@ const RegisterPage = () => {
             onChange={handleChange}
             value={form.email}
             placeholder="john@example.com"
-            className="text-sm outline-none grow"
+            className="text-sm outline-none w-full min-w-0"
           />
         </div>
 
@@ -197,7 +201,7 @@ const RegisterPage = () => {
             value={form.password}
             id="password"
             placeholder="●●●●●●●●"
-            className="text-sm outline-none grow"
+            className="text-sm outline-none w-full min-w-0"
           />
           <span
             className=" text-gray-400 cursor-pointer"
@@ -215,11 +219,11 @@ const RegisterPage = () => {
 
         <Button text={"Register"} isLoading={isLoading} />
       </form>
-      <div className="flex flex-col justify-center items-center gap-6">
-        <p className=" text-gray-500">
+      <div className="flex flex-col justify-center items-center gap-3">
+        <p className=" text-gray-500 text-center text-sm">
           We will email you a 6 digit code to verify your address.
         </p>
-        <p className=" text-gray-500">
+        <p className=" text-gray-500 text-center text-sm">
           Already have an account?{" "}
           <Link
             to={"/login"}

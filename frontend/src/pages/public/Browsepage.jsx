@@ -9,31 +9,36 @@ import PostedJobCard from '../../components/helpers/PostedJobCard'
 import Loader from '../../components/helpers/Loader'
 import api from '../../components/api/api'
 import { formattedDate, getInitials } from '../../components/helpers/ColorAndBadge'
-import { toast } from 'react-toastify'
+import { useSearchParams } from 'react-router-dom'
 const Browsepage = () => {
+  const [searchParams] = useSearchParams();
   const [postedJobs, setPostedJobs] = useState(null)
   const [bookmarks, setBookmarks] = useState([])
 
   const [isLoading, setIsLoading] = useState(true)
   const [filter, setFilter] = useState({
-    type: "",
-    location: "",
-    salary: "",
-    search: "",
-  })
+    type: searchParams.get("type") ?? "",
+    location: searchParams.get("location") ?? "",
+    salary: searchParams.get("salary") ?? "",
+    search: searchParams.get("search") ?? "",
+  });
   useEffect(() => {
     const fetchJobs = async () => {
       try {
         const [{ data: jobData }, { data: bData }] = await Promise.all([
-          api.get("http://localhost:5000/api/jobs?page=1&limit=100"),
+          api.get("http://localhost:5000/api/jobs?page=1&limit=100", { params: filter }),
           api.get("/api/bookmarks")
         ])
 
         setPostedJobs(jobData.data)
         setBookmarks(bData.data.map(e => e.jobId))
-        setIsLoading(false)
       } catch (err) {
         console.log("Err at browse page", err);
+        setPostedJobs([])
+
+
+      } finally {
+        setIsLoading(false)
 
       }
 
@@ -50,20 +55,18 @@ const Browsepage = () => {
     setFilter(prev => ({ ...prev, [e.target.name]: e.target.value }))
 
   }
-  const SalaryfilterChange = (e) => {
-    const { name, value } = e.target;
 
-    setFilter(prev => ({
-      ...prev,
-      [name]: name === "salary" && `${Number(value) / 1000}k`
-
-    }));
-  };
   const handleFetch = async (e) => {
     const createParams =
       Object.fromEntries(
         Object.entries(filter).filter(([key, value]) => value !== "")
       )
+    if (createParams.salary) {
+      if (!(createParams.salary.includes("k"))) {
+
+        createParams.salary = Number(createParams.salary) / 1000 + "k"
+      }
+    }
     try {
 
       console.log(createParams);
@@ -72,7 +75,7 @@ const Browsepage = () => {
 
 
     } catch (err) {
-
+      setPostedJobs([])
     }
 
 
@@ -103,6 +106,12 @@ const Browsepage = () => {
 
             <button
               type="button"
+              onClick={() => setFilter({
+                type: "",
+                location: "",
+                salary: "",
+                search: "",
+              })}
               className="rounded-full px-3 py-1 text-sm font-medium text-blue-700
                transition-colors duration-150 cursor-pointer
                hover:bg-blue-50 hover:text-blue-800
@@ -186,7 +195,7 @@ const Browsepage = () => {
                 <TbCurrencyRupeeNepalese className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   value={filter.salary}
-                  onChange={SalaryfilterChange}
+                  onChange={filterChange}
                   type="text"
                   inputMode="numeric"
                   name="salary"

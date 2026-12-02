@@ -420,7 +420,9 @@ function SeekerDashBoard() {
             </div>
             <div className="grid grid-cols-3 gap-4">
               {companies.map((companyInfo, i) => (
-                <div
+                
+                <Link
+                  to={`/seeker/company/${companyInfo.id}`}
                   key={i}
                   className="flex flex-col gap-6 border border-gray-300 rounded-2xl px-4 py-8"
                 >
@@ -459,7 +461,7 @@ function SeekerDashBoard() {
                       </div>
                     </a>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

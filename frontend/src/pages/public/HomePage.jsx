@@ -5,15 +5,16 @@ import { TbBrandDatabricks } from "react-icons/tb";
 import { LuUser } from "react-icons/lu";
 import { MdOutlineMail } from "react-icons/md";
 import { FiSend } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SearchBar from "../../components/helpers/SearchBar";
 import LatestOpening from "../../components/helpers/LatestOpening";
+import { useState } from "react";
 
-const popularTags = ["internship", "remote", "react", "python", "design"];
+const popularTags = ["tailwind", "html", "intern", "javascript", "css"];
 
 const stats = [
-  { value: "500+", label: "open roles right now." },
-  { value: "120+", label: "approved companies." },
+  { value: "10+", label: "open roles right now." },
+  { value: "5+", label: "approved companies." },
   { value: "1 click", label: "to apply with your profile." },
 ];
 
@@ -23,13 +24,14 @@ const jobTypes = [
     desc: "Start your career",
     icon: AiOutlineThunderbolt,
     color: "bg-purple-100 text-purple-700",
-
+    label: "INTERNSHIP"
   },
   {
     title: "Full time",
     desc: "Stable, long term roles",
     icon: PiBag,
     color: "bg-blue-100 text-blue-700",
+    label: "FULL_TIME"
 
   },
   {
@@ -37,12 +39,16 @@ const jobTypes = [
     desc: "Flexible hours",
     icon: IoMdTime,
     color: "bg-orange-100 text-orange-400",
+      label: "PART_TIME"
+
   },
   {
     title: "Contract",
     desc: "Project based work",
     icon: TbBrandDatabricks,
     color: "bg-green-200 text-green-700",
+    label: "CONTRACT"
+
   },
 ];
 
@@ -63,88 +69,29 @@ const steps = [
     icon: FiSend,
   },
 ];
-export const postedJobs = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    company: "TechCorp Pvt Ltd",
-    companyInitials: "TC",
-    logoColor: "indigo",
-    location: "Lalitpur, Nepal",
-    salary: "NPR 50k-70k",
-    type: "Full time",
-    skills: ["React", "Tailwind", "REST"],
-    postedAgo: "2d ago",
-    bookmarked: false,
-  },
-  {
-    id: 2,
-    title: "Backend Intern",
-    company: "TechCorp Pvt Ltd",
-    companyInitials: "TC",
-    logoColor: "purple",
-    location: "Lalitpur, Nepal",
-    salary: "NPR 15k-20k",
-    type: "Internship",
-    skills: ["Node.js", "MySQL", "Express"],
-    postedAgo: "3d ago",
-    bookmarked: false,
-  },
-  {
-    id: 3,
-    title: "Full Stack Engineer",
-    company: "InnoLabs",
-    companyInitials: "IL",
-    logoColor: "blue",
-    location: "Kathmandu, Nepal",
-    salary: "NPR 80k-120k",
-    type: "Full time",
-    skills: ["React", "Node.js", "Prisma"],
-    postedAgo: "4d ago",
-    bookmarked: false,
-  },
-  {
-    id: 4,
-    title: "UI/UX Designer",
-    company: "InnoLabs",
-    companyInitials: "IL",
-    logoColor: "blue",
-    location: "Kathmandu, Nepal",
-    salary: "NPR 40k",
-    type: "Contract",
-    skills: ["Figma", "Prototyping"],
-    postedAgo: "5d ago",
-    bookmarked: false,
-  },
-  {
-    id: 5,
-    title: "DevOps Intern",
-    company: "Global Solutions",
-    companyInitials: "GS",
-    logoColor: "emerald",
-    location: "Remote",
-    salary: "NPR 20k",
-    type: "Internship",
-    skills: ["Docker", "Linux", "CI/CD"],
-    postedAgo: "1w ago",
-    bookmarked: false,
-  },
-  {
-    id: 6,
-    title: "Python Developer",
-    company: "Global Solutions",
-    companyInitials: "GS",
-    logoColor: "emerald",
-    location: "Remote",
-    salary: "USD 2k-3k",
-    type: "Full time",
-    skills: ["Python", "Django", "AWS"],
-    postedAgo: "1w ago",
-    bookmarked: false,
-  },
-];
+
 
 const Home = () => {
+  const navigate = useNavigate()
+  const [filter, setFilter] = useState({
+    location: "",
+    search: "",
+  })
+  const filterChange = (e) => {
+    setFilter(prev => ({ ...prev, [e.target.name]: e.target.value }))
+
+  }
+  const handleSearch = (e) => {
+    e.preventDefault()
+    const createParams =
+      Object.fromEntries(
+        Object.entries(filter).filter(([key, value]) => value !== "")
+      )
+    const getParams = new URLSearchParams(createParams).toString();
+    const redirectUrl = getParams ? `/browse?${getParams}` : "/browse";
+    navigate(redirectUrl);
+
+  }
   return (
     <main >
       <section className="flex flex-col justify-center items-center gap-3   py-8 bg-linear-to-b from-indigo-50 via-indigo-50/40 to-white">
@@ -160,16 +107,20 @@ const Home = () => {
           </p>
         </div>
         {/* Search bar */}
-        <SearchBar />
+        <form onSubmit={handleSearch}>
+          <SearchBar onChange={filterChange} filter={filter} setFilter={setFilter} />
+        </form>
 
 
         {/* Popular tags */}
         <div className="flex gap-2.5 mt-3 text-sm items-center">
           <span className="text-gray-700">Popular:</span>
           {popularTags.map((tag) => (
-            <span key={tag} className="text-gray-600 rounded-lg px-3 py-0.5 cursor-pointer bg-blue-200/30">
-              {tag}
-            </span>
+            <Link to={`/browse?search=${tag}`}>
+              <span key={tag} className="text-gray-600 rounded-lg px-3 py-0.5 cursor-pointer bg-blue-200/30">
+                {tag}
+              </span>
+            </Link>
           ))}
         </div>
       </section>
@@ -189,29 +140,31 @@ const Home = () => {
         </div>
       </section>
       {/* Latest openings */}
-       <LatestOpening/>
-      
+      <LatestOpening />
+
       {/* Browse by job type */}
       <section className="flex flex-col gap-4   pt-8 mb-8">
         <h2 className="text-xl font-bold">Browse by job type</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {jobTypes.map((job, i) => (
-            <div
-              key={i}
-              className="flex group gap-3 items-center border-2 transition-all duration-200 cursor-pointer bg-white border-gray-300 hover:shadow-md shadow-gray-300 p-6 rounded-xl"
-            >
-              <job.icon
-                size={40}
-                className={` p-2 rounded-xl font-bold ${job.color}`}
-              />
-              <div className="flex flex-col">
-                <p className="text-md font-bold">{job.title}</p>
-                <p className="text-gray-500 text-[12px]">{job.desc}</p>
+            <Link to={`/browse?type=${job.label}`}  key={i}>
+              <div
+                
+                className="flex group gap-3 items-center border-2 transition-all duration-200 cursor-pointer bg-white border-gray-300 hover:shadow-md shadow-gray-300 p-6 rounded-xl"
+              >
+                <job.icon
+                  size={40}
+                  className={` p-2 rounded-xl font-bold ${job.color}`}
+                />
+                <div className="flex flex-col">
+                  <p className="text-md font-bold">{job.title}</p>
+                  <p className="text-gray-500 text-[12px]">{job.desc}</p>
+                </div>
+                <span className="ml-auto text-xl  text-gray-400 group-hover:text-blue-400 transition-all duration-200">
+                  &gt;
+                </span>
               </div>
-              <span className="ml-auto text-xl  text-gray-400 group-hover:text-blue-400 transition-all duration-200">
-                &gt;
-              </span>
-            </div>
+            </Link>
           ))}
         </div>
       </section>

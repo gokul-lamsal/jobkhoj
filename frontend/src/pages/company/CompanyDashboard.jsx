@@ -56,7 +56,9 @@ const BarGraph = ({ status, totalApplicants }) => {
 
 const RecentApplication = ({ applicationList, fetchData }) => {
   const [openPopup, setopenPopup] = useState(false);
-  const [popupData, setPopupData] = useState(null);
+  const [popupId, setPopupId] = useState(null);
+
+  const popupData = applicationList?.find((a) => a.id === popupId) ?? null;
 
   const handleDecision = async (id, status) => {
     try {
@@ -88,7 +90,7 @@ const RecentApplication = ({ applicationList, fetchData }) => {
 
   const handleListOpen = (list) => {
     setopenPopup(true);
-    setPopupData(list);
+    setPopupId(list.id);
   };
 
   const isEmpty = !applicationList || applicationList.length === 0;
@@ -182,7 +184,10 @@ const RecentApplication = ({ applicationList, fetchData }) => {
       </div>
 
       {openPopup && popupData && (
-        <CompanyViewPopup setopenPopup={setopenPopup} data={popupData} />
+        <CompanyViewPopup
+          setopenPopup={setopenPopup}
+          data={popupData}
+        />
       )}
     </div>
   );
@@ -375,24 +380,24 @@ const CompanyDashboard = () => {
               <Button type="button" text={"All jobs"} btnType="secondary" />
             </Link>
           </div>
-          <div className="flex flex-col justify-center items-center  h-full gap-2">
+          <div className="flex h-full flex-col gap-3">
             {details.byJobs.length === 0 && (
               <span className="text-center text-gray-400">
                 No applicants yet.
               </span>
             )}
             {details.byJobs.map((j) => (
-              <div key={j.id} className="flex flex-col gap-2">
-                <div className="flex justify-between items-center">
-                  <span>{j.title}</span>
-                  <div>
+              <div key={j.id} className="flex w-full flex-col gap-2">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate">{j.title}</span>
+                  <div className="shrink-0">
                     <span>{j.count}</span>
                     <span className="text-[12px] ml-2 text-gray-500">
                       applicants
                     </span>
                   </div>
                 </div>
-                <div className="grow h-2 rounded-2xl bg-gray-300/80">
+                <div className="h-2 w-full rounded-2xl bg-gray-300/80">
                   <div
                     style={{ width: (j.count / maxJobCount) * 100 + "%" }}
                     className="rounded-2xl h-full bg-purple-700"

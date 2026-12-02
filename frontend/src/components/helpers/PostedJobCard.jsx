@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { FaBookmark, FaRegBookmark } from 'react-icons/fa';
 import { FiDollarSign } from 'react-icons/fi';
 import { MdOutlineHistory, MdOutlineLocationOn } from 'react-icons/md';
@@ -9,6 +9,7 @@ import { badgeType, gradients } from './ColorAndBadge';
 import { Link } from 'react-router-dom';
 import api from '../api/api';
 import { toast } from 'react-toastify';
+import { AuthContext } from '../../context/AuthContext';
 
 const PostedJobCard = ({
     title,
@@ -23,9 +24,16 @@ const PostedJobCard = ({
     onToggleBookmark,
     id
 }) => {
+    const { user } = useContext(AuthContext);
 
     const [Isbookmarked, setIsBookMarked] = useState(bookmarked)
+
     const handleBookmark = async () => {
+        if (!user) {
+            toast.error("Please login to bookmark jobs....");
+            return
+
+        }
         try {
             if (Isbookmarked) {
                 await api.delete(`/api/bookmarks/jobs/${id}`);
@@ -86,6 +94,7 @@ const PostedJobCard = ({
                 <Badge type={badgeType[type]} text={type} />
                 {
                     skills?.map((skill) => {
+                        if (skill == "Required skills listed in description.") return
                         return (
                             <Tag key={skill} tag={skill} />
                         )

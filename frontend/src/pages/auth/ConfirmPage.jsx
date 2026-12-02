@@ -114,18 +114,18 @@ const ConfirmPage = () => {
   return (
     <>
       <div className="flex justify-center items-center">
-        <span className="p-4 text-4xl text-purple-600 bg-purple-200/50 rounded-xl">
+        <span className="p-3 text-3xl sm:p-4 sm:text-4xl text-purple-600 bg-purple-200/50 rounded-xl">
           <CiMail size={50} strokeWidth={1} />
         </span>
       </div>
-      <div className="flex flex-col justify-center items-center gap-1">
-        <p className="text-5xl font-bold">Check your email</p>
+      <div className="flex flex-col justify-center items-center gap-1 px-2 text-center">
+        <p className="text-3xl font-bold sm:text-5xl">Check your email</p>
         <p className="text-gray-400 mt-2">we sent a 6 digit code to </p>
-        <p className="font-bold">{email || "JHondoes@gmail.com"}</p>
+        <p className="font-bold break-all text-center">{email || "JHondoes@gmail.com"}</p>
       </div>
       <div>
         <form className="flex flex-col  gap-2 mb-3 mt-2" onSubmit={checkOtp}>
-          <div className="flex justify-center items-center gap-2 mb-3 mt-2">
+          <div className="flex justify-center items-center gap-1.5 sm:gap-2 mb-3 mt-2">
             {otp.map((item, index) => {
               return (
                 <input
@@ -137,7 +137,7 @@ const ConfirmPage = () => {
                   ref={(e) => (otpInput.current[index] = e)}
                   value={item}
                   onChange={(e) => handleChange(e, index)}
-                  className="border-2 rounded-xl border-gray-400 w-12 h-15 text-center px-3 py-2 text-2xl"
+                  className="border-2 rounded-xl border-gray-400 w-10 h-12 sm:w-12 sm:h-15 text-center px-0 sm:px-3 py-2 text-xl sm:text-2xl"
                 />
               );
             })}
@@ -146,7 +146,7 @@ const ConfirmPage = () => {
         </form>
       </div>
 
-      <div className="flex justify-center items-center">
+      <div className="flex flex-wrap justify-center items-center gap-x-1 px-2 text-center text-sm">
         <p className="text-gray-400">
           Didn't get the code?{" "}
           <button disabled={isLoading} className={`text-primary font-bold hover:underline disabled:text-gray-400 cursor-pointer`} onClick={resendOtp} >

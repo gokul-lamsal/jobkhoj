@@ -10,7 +10,6 @@ import Tag from '../global/Tag';
 
 
 const ApplicantsCard = ({
-  id,
   name,
   initials,
   email,
@@ -22,15 +21,23 @@ const ApplicantsCard = ({
   status,
   onAccept,
   onReject,
+  viewOnly = false,
 }) => {
   const [expanded, setExpanded] = useState(false);
 
   const isPending = status.toLowerCase() === "pending";
   const isLong = coverletter.length > 90;
-  const redirectUrl = resumeUrl ? import.meta.env.VITE_API_URL + resumeUrl : null;
+  const redirectUrl = resumeUrl
+    ? `${import.meta.env.VITE_API_URL}${resumeUrl.startsWith("/") ? "" : "/"}${resumeUrl}`
+    : null;
+
+  const MAX_VISIBLE_SKILLS = 6;
+  const visibleSkills = (skills || []).filter(Boolean);
+  const shownSkills = visibleSkills.slice(0, MAX_VISIBLE_SKILLS);
+  const extraSkills = visibleSkills.length - shownSkills.length;
 
   return (
-    <div className="flex min-h-[20rem] cursor-pointer flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-5 transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow">
+    <div className="flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-5 transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -69,9 +76,20 @@ const ApplicantsCard = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {skills.map((skill) => (
+        {shownSkills.map((skill) => (
           <Tag key={skill} tag={skill} />
         ))}
+        {extraSkills > 0 && (
+          <span
+            title={visibleSkills.slice(MAX_VISIBLE_SKILLS).join(", ")}
+            className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500"
+          >
+            +{extraSkills} more
+          </span>
+        )}
+        {visibleSkills.length === 0 && (
+          <p className="text-sm text-gray-400">No skills listed</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -81,7 +99,7 @@ const ApplicantsCard = ({
           {isLong && (
             <button
               type="button"
-              onClick={(e) => {
+              onClick={() => {
                 setExpanded((prev) => !prev);
               }}
               className="cursor-pointer text-sm font-medium text-violet-600 hover:underline"
@@ -101,25 +119,27 @@ const ApplicantsCard = ({
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="mt-auto flex items-center justify-between gap-4">
-        {redirectUrl && <div className="h-10">
-          <a href={redirectUrl} target="_blank" rel="noopener noreferrer">
-            <Button
-              type="button"
-              text={
-                <>
-                  <LuDownload className="mr-1" />
-                  <p className="font-bold">Download resume</p>
-                </>
-              }
-              btnType="secondary"
-              classname="text-gray-600!"
-            />
-          </a>
-        </div>}
+     
+      <div className="mt-auto flex h-10 shrink-0 items-center justify-between gap-4">
+        <div className="h-10">
+          {redirectUrl && (
+            <a href={redirectUrl} target="_blank" rel="noopener noreferrer">
+              <Button
+                type="button"
+                text={
+                  <>
+                    <LuDownload className="mr-1" />
+                    <p className="font-bold">Download resume</p>
+                  </>
+                }
+                btnType="secondary"
+                classname="text-gray-600!"
+              />
+            </a>
+          )}
+        </div>
 
-        {isPending ? (
+        {!viewOnly && (isPending ? (
           <div className="flex gap-3 ml-auto">
             <div className="h-9 w-24">
               <Button
@@ -154,7 +174,7 @@ const ApplicantsCard = ({
               Decision made. Candidate was notified.
             </p>
           </div>
-        )}
+        ))}
       </div>
     </div>
   );

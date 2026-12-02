@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React from "react";
 import ApplicantsCard from "../../components/helpers/ApplicantsCard";
 import {
   formattedDate,
@@ -19,7 +19,7 @@ const CompanyViewPopup = ({ setopenPopup, data }) => {
     >
       <div>
         <ApplicantsCard
-          key={8}
+          key={data.id}
           name={data.fullName}
           initials={getInitials(data.fullName)}
           email={data.email}
@@ -30,13 +30,11 @@ const CompanyViewPopup = ({ setopenPopup, data }) => {
                   .map((s) => s.trim())
                   .filter(Boolean)
           }
-          id={data.id}
           coverletter={data.message}
           appliedDate={formattedDate(data.appliedAt)}
           status={data.status}
           resumeUrl={data.resumeUrl}
-          onAccept={() => acceptApplicant(8)}
-          onReject={() => rejectApplicant(8)}
+          viewOnly
         />
       </div>
     </div>

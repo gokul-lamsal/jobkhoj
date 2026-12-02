@@ -121,25 +121,9 @@ const CompanyApplicants = () => {
         </Link>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {["All", "pending", "Accepted", "Rejected"].map((e) => {
-          return (
-            <button
-              onClick={() => setCurrentStatus(e)}
-              key={e}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-5 py-2 text-[14px] font-semibold capitalize transition-all duration-200 ease-in-out ${e === currentStatus ? "bg-primary border-primary text-white" : "border-gray-300 bg-white text-gray-600 hover:border-gray-400"}`}
-            >
-              {e}
-              <span className={`text-[12px] ${e === currentStatus ? "text-white/80" : "text-gray-400"}`}>
-                {Math.floor(Math.random() * 4) + 1}
-                {/* Aaile ko lagi random number , paxi backend bata aauxa , maybe lol */}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+     
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
         {applicantData.map((applicants) => {
           return (
             <ApplicantsCard
