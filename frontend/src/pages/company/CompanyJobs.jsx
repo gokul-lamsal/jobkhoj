@@ -74,14 +74,14 @@ const CompanyJobs = () => {
   }
   return (
     <div>
-      <div className="flex justify-between">
+      <div className="flex flex-col gap-2 md:flex-row md:justify-between">
         <div>
           <h1 className="font-bold text-2xl">My jobs</h1>
           <p className="text-sm text-gray-400">
             Manage the openings you have posted.
           </p>
         </div>
-        <div className="h-10">
+        <div className="h-10 w-30 ml-auto lg:h-10">
           <Link to={`/employer/post-job`}>
             <Button
               type="button"
@@ -100,8 +100,8 @@ const CompanyJobs = () => {
 
       {/* last part */}
       <div className="border  mt-4 flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-t-2xl">
-        <div className="flex justify-between items-center w-full">
-          <div className="flex flex-col gap-2 w-[25rem] mt-4">
+        <div className="flex flex-col gap-2 md:flex-row md:justify-between md:items-center w-full">
+          <div className="flex flex-col gap-2 w-full md:w-[25rem] mt-4">
             <div className="flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
               <p className="text-gray-600">
                 <HiMagnifyingGlass />
@@ -117,7 +117,7 @@ const CompanyJobs = () => {
             </div>
           </div>
 
-          <div>
+          {/* <div>
             {["All", "Active", "Closed"].map((e) => {
               return (
                 <button
@@ -126,18 +126,15 @@ const CompanyJobs = () => {
                   className={`px-5 text-[14px] mx-1.5 font-semibold py-2 transition-all duration-200 ease-in-out cursor-pointer border  ${e === currentStatus ? "bg-primary  border-primary text-white" : "bg-white text-gray-600   border-gray-300"} rounded-full`}
                 >
                   {e}
-                  {/* <span className="text-[12px] ml-3">
-                    {Math.floor(Math.random() * 4) + 1}
-                  </span> */}
                 </button>
               );
             })}
-          </div>
+          </div> */}
         </div>
       </div>
 
       {/* Table */}
-      <div className="w-full overflow-hidden  border border-t-0 border-gray-300 ">
+      <div className="w-full text-[12px] overflow-y-scroll lg:overflow-hidden lg:text-[14px] hide-scrollbar border border-t-0 border-gray-300">
         <table className="border w-full text-left">
           <thead className="border-b  border-gray-300">
             <tr className="text-[14px] uppercase tracking-wider  text-gray-500">
@@ -157,7 +154,7 @@ const CompanyJobs = () => {
                     <div className="flex gap-3 ">
                       <div className="flex flex-col ">
                         <h3 className="font-bold -mt-0.5 ">{job.title}</h3>
-                        <div className=" font-semibold">
+                        <div className=" font-semibold ">
                           {
                             <Badge
                               type={badgeType[job.type]}
@@ -177,7 +174,7 @@ const CompanyJobs = () => {
                     {
                       <Badge
                         type={statusBadge[job.isActive ? "active" : "closed"]}
-                        text={"● " + (job.isActive ? "Active" : "Closed")}
+                        text={(job.isActive ? "Active" : "Closed")}
                       />
                     }
                   </td>
