@@ -1,5 +1,5 @@
-import React, { useContext } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import React, { useContext, useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { FiLogOut } from 'react-icons/fi'
 import AdminCompanyTopBar from './AdminCompanyTopBar'
 import { AuthContext } from '../../context/AuthContext'
@@ -11,16 +11,35 @@ const AdminCompanyLayout = ({
     logoTo = '/',
     navGroups = [],
     profile,
-    onLogout,
 }) => {
       const {logout} = useContext(AuthContext)
+      const [sidebarOpen, setSidebarOpen] = useState(false)
+      const { pathname } = useLocation()
+
       const handleLogout = () => {
+        setSidebarOpen(false)
         logout()
         toast.success("Logged out successfully.", { toastId: "logout-success" })
       }
+
+      useEffect(() => {
+        setSidebarOpen(false)
+      }, [pathname])
+
+     
+
     return (
         <div className='flex h-screen overflow-hidden bg-page'>
-            <div className='flex h-full w-64 shrink-0 flex-col border-r-2 border-slate-200/70 bg-white'>
+            {sidebarOpen && (
+                <div
+                    onClick={() => setSidebarOpen(false)}
+                    className='fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden'
+                />
+            )}
+
+            <div
+                className={`fixed inset-y-0 left-0 z-40 flex h-full w-72 max-w-[80vw] shrink-0 flex-col border-r-2 border-slate-200/70 bg-white shadow-xl transition-transform duration-300 lg:static lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+            >
                 <Link to={logoTo} className='flex h-19 shrink-0 items-center border-b-2 border-slate-200/70 px-6'>
                     <h1 className='text-2xl font-bold'>
                         <span>Job </span>
@@ -37,12 +56,17 @@ const AdminCompanyLayout = ({
                                 {label}
                             </p>
                             {links.map(({ title, to, icon: Icon, end }) => (
-                                <NavLink key={title} to={to} end={end} className={({ isActive }) =>
-                                    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${isActive
-                                        ? "bg-indigo-50 text-indigo-700"
-                                        : "text-gray-600 hover:bg-slate-50 hover:text-gray-900"
-                                    }`
-                                }>
+                                <NavLink
+                                    key={title}
+                                    to={to}
+                                    end={end}
+                                    onClick={() => setSidebarOpen(false)}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${isActive
+                                            ? "bg-indigo-50 text-indigo-700"
+                                            : "text-gray-600 hover:bg-slate-50 hover:text-gray-900"
+                                        }`
+                                    }>
                                     <Icon size={18} className='shrink-0' />
                                     <span className='flex-1'>{title}</span>
                                     {title === "Notifications" && (
@@ -68,8 +92,11 @@ const AdminCompanyLayout = ({
                 </div>
             </div>
 
-            <div className='flex min-w-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]'>
-                <AdminCompanyTopBar profile={profile} />
+            <div className='flex min-w-0 flex-1 flex-col overflow-y-auto scrollbar-gutter-stable'>
+                <AdminCompanyTopBar
+                    profile={profile}
+                    onOpenSidebar={() => setSidebarOpen(true)}
+                />
                 <main className='px-8 py-6'>
                     <Outlet />
                 </main>

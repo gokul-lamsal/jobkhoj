@@ -49,7 +49,7 @@ const NewSignUps = ({ company, createdAt, email, profile, role }) => {
                 {status && <Badge text={status} type={statusBadge[status]} />}
 
             </div>
-            <div className="w-40 shrink-0 text-right text-sm text-slate-500">
+            <div className="w-40 shrink-0 text-right text-sm hidden text-slate-500">
                 {formattedDate(createdAt)}
 
             </div>
