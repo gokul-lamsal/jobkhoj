@@ -33,7 +33,7 @@ const NewSignUps = ({ company, createdAt, email, profile, role }) => {
         : company?.name || profile?.fullName;
 
     return (
-        <div key={email} className='flex   justify-between items-center '>
+        <div key={email} className='flex   justify-between  items-center '>
             <div className='flex gap-3 items-center  w-65 '>
                 <div className={`h-11 w-11 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-l ${gradients[role]}`} >
                     {getInitials(name)}
@@ -44,12 +44,12 @@ const NewSignUps = ({ company, createdAt, email, profile, role }) => {
                 </div>
 
             </div>
-            <div className="flex w-30 gap-4 shrink-0 justify-start">
-                <Badge text={role} type={roleType[role.toLowerCase()]} />
+           
+            <div className="md:flex flex-wrap hidden items-center justify-start gap-2 w-full  md:w-60 md:shrink-0 md:gap-4">
+                <Badge text={role} type={roleType[role?.toLowerCase()]} />
                 {status && <Badge text={status} type={statusBadge[status]} />}
-
             </div>
-            <div className="w-40 shrink-0 text-right text-sm hidden text-slate-500">
+            <div className="w-40 shrink-0 text-right text-sm hidden md:block text-slate-500">
                 {formattedDate(createdAt)}
 
             </div>
@@ -148,9 +148,9 @@ const AdminDashboard = () => {
 
             <div className='rounded-2xl border border-gray-200 bg-white py-6 px-5 shadow-xs'>
                 <h2 className='text-lg font-bold text-gray-900'>Platform breakdown</h2>
-                <div className='mt-5 grid grid-cols-1 gap-6 md:grid-cols-3'>
+                <div className='mt-5 flex gap-6 flex-wrap'>
                     {breakdowns.map(({ label, note, segments }) => (
-                        <div key={label} className='flex flex-col gap-2'>
+                        <div key={label} className='flex flex-col gap-2 grow'>
                             <div className='flex items-center justify-between gap-3'>
                                 <p className='text-sm font-semibold text-gray-900'>{label}</p>
                                 <p className='text-right text-xs text-gray-500'>{note}</p>
@@ -179,7 +179,7 @@ const AdminDashboard = () => {
                             Latest usesr who joined the portal.
                         </p>
                     </div>
-                    <Link to={"users"} className='h-10 w-32 shrink-0'>
+                    <Link to={"users"} className='h-10 hidden md:block w-32 shrink-0'>
                         <Button type='button' text='View all >' btnType='secondary' />
                     </Link>
                 </div>
