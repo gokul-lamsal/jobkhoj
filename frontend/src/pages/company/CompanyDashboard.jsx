@@ -34,9 +34,9 @@ const BarGraph = ({ status, totalApplicants }) => {
   const acceptedEnd = getPercent(status, "accepted");
   const rejectedEnd = acceptedEnd + getPercent(status, "rejected");
   return (
-    <div>
+    <div className=" w-full flex justify-center lg:block">
       <div
-        className="w-45 h-45 rounded-full relative rotate-[0.1deg]"
+        className="w-60 h-60  rounded-full relative rotate-[0.1deg]"
         style={{
           background: `conic-gradient(
             ${barGraphColor.accepted} 0% ${acceptedEnd}%,
@@ -96,15 +96,15 @@ const RecentApplication = ({ applicationList, fetchData }) => {
   const isEmpty = !applicationList || applicationList.length === 0;
 
   return (
-    <div className="flex my-8 flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
-      <div className="flex justify-between border-b pb-4 border-gray-200">
+    <div className="flex my-8 flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-4 sm:px-5 sm:py-4">
+      <div className="flex flex-col gap-3 border-b border-gray-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-bold text-xl">Recent applications</h2>
+          <h2 className="text-xl font-bold">Recent applications</h2>
           <p className="text-sm text-gray-400">
             Newest first. Accept or reject without leaving the dashboard.
           </p>
         </div>
-        <Link to={"jobs"} className="h-10">
+        <Link to={"jobs"} className="h-10 shrink-0">
           <Button type="button" text={"View All >"} btnType="secondary" />
         </Link>
       </div>
@@ -113,32 +113,32 @@ const RecentApplication = ({ applicationList, fetchData }) => {
         {isEmpty && <span className="text-center">Nothing for now.</span>}
 
         {applicationList?.map((list) => (
-          <div key={list.id} className="flex justify-between items-center">
-            <div className="flex  gap-3 items-center">
+          <div key={list.id} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 gap-3 items-center">
               <div
-                className={`h-11 w-11 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients["blue"]}`}
+                className={`h-11 w-11 shrink-0 rounded-full flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients["blue"]}`}
               >
                 {getInitials(list.fullName)}
               </div>
-              <div className="flex flex-col">
-                <h3 className="font-bold -mt-0.5">{list.fullName}</h3>
-                <span className="text-[13px] -mt-0.5 font-semibold text-gray-400">
+              <div className="flex min-w-0 flex-col">
+                <h3 className="truncate font-bold -mt-0.5">{list.fullName}</h3>
+                <span className="truncate text-[13px] -mt-0.5 font-semibold text-gray-400">
                   Applied for {list.job.title}. ({formattedDate(list.appliedAt)}
                   )
                 </span>
               </div>
             </div>
 
-            <div className="flex w-[28rem] gap-2 justify-between items-center">
-              <div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-[28rem] sm:justify-end">
+              <div className="hidden w-full shrink-0 sm:mr-auto sm:w-auto">
                 <Badge
                   type={statusBadge[list.status.toLowerCase()]}
-                  text={"● " + list.status.toLowerCase()}
+                  text={list.status.toLowerCase()}
                 />
               </div>
               {list.status === "PENDING" && (
                 <>
-                  <div className="h-9 w-24">
+                  <div className="h-9 flex-1 basis-[calc(50%-0.25rem)] sm:w-24 sm:flex-none">
                     <Button
                       type="button"
                       onClick={() => acceptApplicant(list.id)}
@@ -153,7 +153,7 @@ const RecentApplication = ({ applicationList, fetchData }) => {
                       }
                     />
                   </div>
-                  <div className="h-9 w-24">
+                  <div className="h-9 flex-1 basis-[calc(50%-0.25rem)] sm:w-24 sm:flex-none">
                     <Button
                       type="button"
                       onClick={() => rejectApplicant(list.id)}
@@ -170,7 +170,7 @@ const RecentApplication = ({ applicationList, fetchData }) => {
                   </div>
                 </>
               )}
-              <div className="h-9 w-24">
+              <div className="h-9 basis-full sm:w-24 sm:flex-none sm:basis-auto">
                 <Button
                   text={"View"}
                   btnType="secondary"
@@ -303,11 +303,9 @@ const CompanyDashboard = () => {
             Here is what is happening with your hiring today
           </p>
         </div>
-        <div className="h-10 flex gap-4 items-center">
-          <div className="h-3 flex items-center">
-            <Badge text={"Verified company"} type="success" />
-          </div>
-          <Link to={`post-job`}>
+        <div className="h-10  flex gap-4 items-center">
+          
+          <Link to={`post-job`} className="w-30">
             <Button
               type="button"
               classname={"font-medium bg-white"}
@@ -322,20 +320,20 @@ const CompanyDashboard = () => {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-6">
-        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
+      <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="flex min-h-[20rem]  flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
           <div>
             <h2 className="font-bold text-xl">Application status</h2>
             <p className="text-sm text-gray-400">
               All time, {details.totalApplicants} applications
             </p>
           </div>
-          <div className="flex gap-5 items-start">
+          <div className="flex gap-5    flex-col lg:flex-row items-start">
             <BarGraph
               status={details.status}
               totalApplicants={details.totalApplicants}
             />
-            <div className="flex flex-col grow gap-2">
+            <div className="flex flex-col w-full   gap-2">
               {Object.keys(details.status).map((s) => (
                 <div key={s} className="flex flex-col gap-1.5">
                   <div className="flex justify-between">
@@ -368,7 +366,7 @@ const CompanyDashboard = () => {
           </div>
         </div>
 
-        <div className="flex h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
+        <div className="flex min-h-[20rem] flex-col gap-4 py-4 px-5 border border-gray-300 bg-white rounded-2xl">
           <div className="flex justify-between">
             <div>
               <h2 className="font-bold text-xl">Applicants by job</h2>
