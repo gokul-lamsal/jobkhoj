@@ -64,9 +64,9 @@ const AdminUserList = () => {
       </div>
 
       <div className="border  mt-4 flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-t-2xl">
-        <div className="flex justify-between items-center w-full">
-          <div className="flex flex-col gap-2 w-[25rem] mt-4">
-            <div className="flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
+        <div className="flex flex-col gap-2 md:flex-row md:justify-between md:items-center w-full">
+          <div className="flex flex-col gap-2  w-full md:w-[25rem] mt-4">
+            <div className="flex items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
               <p className="text-gray-600">
                 <HiMagnifyingGlass />
               </p>
@@ -80,8 +80,7 @@ const AdminUserList = () => {
               />
             </div>
           </div>
-
-          <div>
+          {/* <div className="flex flex-wrap gap-1.5 md:flex">
             {["All", "Seekers", "Companies", "Admins"].map((e) => {
               return (
                 <button
@@ -93,12 +92,12 @@ const AdminUserList = () => {
                 </button>
               );
             })}
-          </div>
+          </div> */}
         </div>
       </div>
 
       {/* Table head part */}
-      <div className="w-full overflow-hidden  border border-t-0 border-gray-300 ">
+      <div className="w-full text-[12px] overflow-y-scroll lg:overflow-hidden lg:text-[14px] hide-scrollbar border border-t-0 border-gray-300 ">
         <table className="border w-full text-left">
           <thead className="border-b  border-gray-300">
             <tr className="text-[14px] uppercase tracking-wider  text-gray-500">
