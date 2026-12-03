@@ -156,7 +156,7 @@ const AdminJobList = () => {
         </div>
       </div>
       {/* Table parts begins */}
-      <div className="w-full overflow-hidden  border border-t-0 border-gray-300 ">
+      <div className="w-full  overflow-y-scroll hide-scrollbar lg:overflow-hidden  border border-t-0 border-gray-300 ">
         <table className="border w-full text-left">
           <thead className="border-b  border-gray-300">
             <tr className="text-[14px] uppercase tracking-wider  text-gray-500">
@@ -202,7 +202,7 @@ const AdminJobList = () => {
                     {
                       <Badge
                         type={statusBadge[isActive ? "active" : "closed"]}
-                        text={"● " + (isActive ? "active" : "closed")}
+                        text={ (isActive ? "active" : "closed")}
                       />
                     }
                   </td>

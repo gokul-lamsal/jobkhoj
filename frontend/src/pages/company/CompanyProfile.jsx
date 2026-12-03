@@ -114,16 +114,16 @@ const CompanyProfile = () => {
       {(companyProfileInfo.status === "PENDING" || newProfile) && (
         <div className="flex flex-col gap-4 bg-yellow-100 rounded-xl p-4 shadow-sm">
           <div className="flex gap-2">
-            <span>
-              <FaRegClock size={20} color="orange" />
+            <span className="flex justify-center pt-0.5">
+              <FaRegClock size={20}  color="orange" />
             </span>
             <div className="flex flex-col">
-              <p className="text-sm font-semibold text-orange-600"> 
+              <p className="text-[14px] lg:text-sm font-semibold text-orange-600"> 
                 {
                   newProfile? ("Please fill up your company information."):("Your company is waiting for admin approval.")
                 }
               </p>
-              <p className="text-sm text-orange-600">
+              <p className="text-[12px] lg:text-sm text-orange-600">
                 {
                   newProfile?("You can create your profile here. You will be notified once an admin approves your company"):
                   ("You can edit your profile now. You will be able to post jobs once an admin approves your company. We will notify you.")
@@ -165,7 +165,7 @@ const CompanyProfile = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       <div className="flex flex-col gap-2">
                         <label htmlFor="salary">
                           Website <span className="text-red-500">*</span>

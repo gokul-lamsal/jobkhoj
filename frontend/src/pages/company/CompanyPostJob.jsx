@@ -101,13 +101,12 @@ function CompanyPostJob() {
           </p>
         </div>
       </div>
-      <div className="flex gap-6">
+      <div className="flex flex-col md:flex-row gap-6">
         <form
-          action=""
           onSubmit={handleSubmit}
-          className="flex flex-col gap-6 w-[70%]"
+          className="flex flex-col gap-6 md:w-[70%]"
         >
-          <div className="border bg-white border-gray-300 rounded-2xl shadow-sm">
+          <div className="border bg-white border-gray-300 rounded-2xl shadow-sm ">
             <div className="bg-white rounded-2xl px-5 py-6 flex flex-col justify-center gap-3">
               <h1 className="font-bold text-lg">Job details</h1>
 
@@ -309,7 +308,7 @@ function CompanyPostJob() {
             </div>
           </div>
         </form>
-        <div className="flex flex-col gap-4 w-[25rem]">
+        <div className="flex flex-col gap-4 md:w-[25rem]">
           <div className="flex flex-col gap-4 border border-gray-300 rounded-xl p-4 shadow-sm">
             <div>
               <h1 className="font-bold text-lg">Preview</h1>

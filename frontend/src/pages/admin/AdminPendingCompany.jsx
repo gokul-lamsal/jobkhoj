@@ -89,13 +89,17 @@ const AdminPendingCompany = () => {
           </p>
         </div>
         <div className="h-10 mt-2">
-          <Badge text={`${pendingCompanies.length} waiting`} type={"warning"} />
+          <Badge text=<>
+          <p>{pendingCompanies.length}</p>
+          <p>waiting</p>
+
+          </> type={"warning"} />
         </div>
       </div>
 
       {/* Table */}
-      <div className="w-full overflow-hidden rounded-t-2xl border border-t-0 border-gray-300 mt-4">
-        <table className="border w-full   text-left">
+      <div className="w-full overflow-y-scroll hide-scrollbar lg:overflow-hidden rounded-t-2xl border border-t-0 border-gray-300 mt-4">
+        <table className="border w-full   text-left  ">
           <thead className="border-b  border-gray-300">
             <tr className="text-[14px] uppercase tracking-wider  text-gray-500">
               <th className=" py-4.5 px-5 font-semibold">Company</th>
