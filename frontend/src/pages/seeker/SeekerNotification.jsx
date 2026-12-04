@@ -82,7 +82,7 @@ const SeekerNotification = () => {
         <main>
             <section className=" flex flex-col pt-8">
                 <div className='flex justify-between'>
-                    <div>
+                    <div className='w-40 md:w-100'>
                         <h1 className="font-bold text-2xl">Notification</h1>
                         <p className="text-sm text-gray-400">
                             Update about your application and new jobs.
@@ -123,7 +123,7 @@ const SeekerNotification = () => {
                             No new notifications for the moment.
                               </p>
                             </div>
-                        </div>:<div className="bg-white border w-240  border-gray-300 rounded-2xl shadow-sm overflow-hidden flex flex-col justify-center "
+                        </div>:<div className="bg-white border max-w-240  border-gray-300 rounded-2xl shadow-sm overflow-hidden flex flex-col justify-center "
                 >
                  
                     {notifications.map((n, i) => {
@@ -143,7 +143,7 @@ const SeekerNotification = () => {
 
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-semibold text-gray-900">{n.title}</p>
-                                    <p className="text-sm text-gray-500 truncate">{n.message}</p>
+                                    <p className="text-sm text-gray-500 ">{n.message}</p>
                                 </div>
 
                                 <span className="text-xs text-gray-500 whitespace-nowrap">{formattedDate(n.createdAt)}</span>

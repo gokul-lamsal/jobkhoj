@@ -14,6 +14,7 @@ const Browsepage = () => {
   const [searchParams] = useSearchParams();
   const [postedJobs, setPostedJobs] = useState(null)
   const [bookmarks, setBookmarks] = useState([])
+  const [showFilter, setshowFilter] = useState(false)
 
   const [isLoading, setIsLoading] = useState(true)
   const [filter, setFilter] = useState({
@@ -91,8 +92,32 @@ const Browsepage = () => {
         </form>
       </section>
       {/* Result section */}
-      <section className='flex gap-8 my-5 mb-15 '>
-        <div className="h-[30rem] w-[20rem] rounded-2xl border border-slate-300/90 bg-white px-6 py-4 shadow-sm">
+      <section className='flex flex-col md:flex-row gap-8 my-5 mb-15 '>
+        {/* Show filter  */}
+        <div className=" md:w-[20rem] block md:hidden    rounded-2xl border border-slate-300/90 bg-white px-6 py-2 shadow-sm">
+          <div className="flex  items-center justify-between ">
+            <div className="flex items-center gap-3">
+              <VscSettingsCompact className="text-lg text-blue-700" />
+              <div className="leading-tight">
+                <h2 className="text-base font-semibold text-gray-900">Filters</h2>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setshowFilter((prev) => !prev)}
+              className="rounded-full  px-3 py-1 text-sm font-medium text-blue-700
+               transition-colors duration-150 cursor-pointer
+               hover:bg-blue-50 hover:text-blue-800
+              "
+            >
+              {showFilter?"Hide filter":"Show filter"}
+            </button>
+          </div>
+        </div>
+
+        {/* filter section */}
+        <div className={`h-fit md:w-[20rem] ${showFilter ? "" : "hidden"} md:block   rounded-2xl border border-slate-300/90 bg-white px-6 py-4 shadow-sm`}>
           <div className="flex items-center justify-between border-b border-gray-200 pb-4">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700 ring-1 ring-blue-100">
