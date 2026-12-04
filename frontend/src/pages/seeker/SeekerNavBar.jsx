@@ -68,7 +68,7 @@ const SeekerProfile = ({ user, logout, hasUnread }) => {
           classname={"shadow-lg! font-semibold"}
         />
       </Link>
-      {/* Drop down profile button */}
+      {/* Drop  profile button */}
       <div className="relative" onBlur={open}>
         <button
           type="button"
@@ -195,7 +195,6 @@ const SeekerNavBar = ({ navLinks = [], hasUnread }) => {
         </ul>
       </div>
 
-      {/* login buttons or profile + mobile toggle */}
       <div className="flex shrink-0 items-center gap-2 h-10 sm:gap-3">
         {user ? <SeekerProfile hasUnread={hasUnread} user={user} logout={logout} /> : <LoginBtns />}
 
@@ -211,7 +210,6 @@ const SeekerNavBar = ({ navLinks = [], hasUnread }) => {
         </button>
       </div>
 
-      {/* mobile drawer */}
       <div
         id="seeker-mobile-menu"
         className={`absolute left-0 right-0 top-full z-40 overflow-hidden border-b-2 border-slate-200 bg-white shadow-lg transition-all duration-300 ease-out lg:hidden ${menuOpen ? "max-h-[75vh] opacity-100" : "max-h-0 opacity-0"

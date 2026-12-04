@@ -9,7 +9,6 @@ import {
   roleType,
   statusBadge,
 } from "../../components/helpers/ColorAndBadge";
-import Pagination from "../../components/global/Pagination";
 import api from "../../components/api/api";
 import Loader from "../../components/helpers/Loader";
 import ErrorLoader from "../../components/helpers/ErrorLoader";
@@ -163,13 +162,7 @@ const AdminUserList = () => {
           </tbody>
         </table>
       </div>
-      {/* Pagination part */}
-      {/* <div className="border justify-between   flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-b-2xl">
-        <div className="text-gray-400">Showing 1 to 7 of 1,789 userss</div>
-        <div>
-          <Pagination totalPages={22} />
-        </div>
-      </div> */}
+   
     </div>
   );
 };

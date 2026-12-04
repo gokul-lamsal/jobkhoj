@@ -3,7 +3,6 @@ import { BsCurrencyDollar } from "react-icons/bs";
 import { FiBriefcase, FiPhone, FiPlus, FiSend, FiUser } from "react-icons/fi";
 import { IoLocationOutline } from "react-icons/io5";
 import { SearchDropDown } from "../../components/helpers/SearchBar";
-import Badge from "../../components/global/Badge";
 import PostedJobCard from "../../components/helpers/PostedJobCard";
 import { FaExclamationCircle } from "react-icons/fa";
 import Button from "../../components/global/Button";

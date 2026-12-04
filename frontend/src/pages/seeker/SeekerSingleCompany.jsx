@@ -44,12 +44,7 @@ const SeekerSingleCompany = () => {
     PART_TIME: { bg: "bg-indigo-100", color: "text-indigo-600" },
     CONTRACT: { bg: "bg-indigo-100", color: "text-indigo-600" },
   };
-  // const hiringTypes = Object.entries(
-  //   companies.jobs.reduce((acc, position) => {
-  //     acc[position.type] = (acc[position.type] ?? 0) + 1;
-  //     return acc;
-  //   }, {}),
-  // );
+
   if (loading)
     return (
       <main className="flex justify-center items-center">

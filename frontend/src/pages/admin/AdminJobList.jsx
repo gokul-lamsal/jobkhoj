@@ -12,7 +12,6 @@ import { Link } from "react-router-dom";
 import { RiDeleteBinLine } from "react-icons/ri";
 import Button from "../../components/global/Button";
 import { FaRegEye } from "react-icons/fa";
-import Pagination from "../../components/global/Pagination";
 import api from "../../components/api/api";
 import ErrorLoader from "../../components/helpers/ErrorLoader";
 import Loader from "../../components/helpers/Loader";
@@ -235,12 +234,7 @@ const AdminJobList = () => {
           </tbody>
         </table>
       </div>
-      <div className="border justify-between   flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-b-2xl">
-        <div className="text-gray-400">Showing 1 to 5 of 536 jobs</div>
-        <div>
-          <Pagination totalPages={22} />
-        </div>
-      </div>
+     
     </div>
   );
 };

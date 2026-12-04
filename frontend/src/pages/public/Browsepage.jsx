@@ -185,7 +185,6 @@ const Browsepage = () => {
           </div>
           {/* extra filters */}
           <div className="mt-4 flex flex-col gap-5">
-            {/* Location */}
             <div>
               <h2
                 className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500"
@@ -209,7 +208,6 @@ const Browsepage = () => {
               </div>
             </div>
 
-            {/* Salary */}
             <div>
               <h2
                 className="mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-500"
@@ -222,7 +220,6 @@ const Browsepage = () => {
                   value={filter.salary}
                   onChange={filterChange}
                   type="text"
-                  inputMode="numeric"
                   name="salary"
                   placeholder="e.g. 50,000"
                   className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-sm text-gray-900

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/global/Button";
 import { FiLock, FiPlus, FiUnlock } from "react-icons/fi";
-import { StatsCard } from "../seeker/SeekerDashBoard";
 import {
   badgeType,
   formattedDate,
@@ -17,7 +16,6 @@ import { FiInbox } from "react-icons/fi";
 import { PiSuitcaseBold } from "react-icons/pi";
 import { FiEdit3 } from "react-icons/fi";
 import { RiDeleteBinLine } from "react-icons/ri";
-import Pagination from "../../components/global/Pagination";
 import Loader from "../../components/helpers/Loader";
 import api from "../../components/api/api";
 import { modal } from "../../components/helpers/Modal";
@@ -221,12 +219,7 @@ const CompanyJobs = () => {
           </tbody>
         </table>
       </div>
-      <div className="border justify-between   flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-b-2xl">
-        <div className="text-gray-400">Showing 1 to 5 of 5 jobs</div>
-        <div>
-          <Pagination totalPages={22} />
-        </div>
-      </div>
+     
     </div>
   );
 };

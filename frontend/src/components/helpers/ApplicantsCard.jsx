@@ -32,7 +32,7 @@ const ApplicantsCard = ({
     : null;
 
   const MAX_VISIBLE_SKILLS = 6;
-  const visibleSkills = (skills || []).filter(Boolean);
+  const visibleSkills = (skills || [])
   const shownSkills = visibleSkills.slice(0, MAX_VISIBLE_SKILLS);
   const extraSkills = visibleSkills.length - shownSkills.length;
 

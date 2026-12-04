@@ -44,7 +44,7 @@ export const formattedDate = (deadline) => {
   return formatDistanceToNow(new Date(deadline), { addSuffix: true })
 };
 export const getInitials = (title) => {
-  if (!title || !title.trim()) return "DO";
+  if (!title || !title.trim()) return "UN";
 
   const words = title.trim().split(/\s+/);
 

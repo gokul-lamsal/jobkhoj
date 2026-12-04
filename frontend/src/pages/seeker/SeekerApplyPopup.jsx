@@ -9,12 +9,13 @@ import { toast } from "react-toastify";
 import api from "../../components/api/api";
 
 function SeekerApplyPopup({ setSeekerPopup, jobId, resume }) {
-  if (!jobId) return alert("No job to apply")
+
   const [coverLetter, setCoverLetter] = useState("")
+  if (!jobId) return null;
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await api.post(`/api/applications/jobs/${jobId}`, { message: coverLetter,resume:resume })
+      await api.post(`/api/applications/jobs/${jobId}`, { message: coverLetter, resume: resume })
       toast.success("Applied to job succesfully.")
     } catch (err) {
       console.log(err);

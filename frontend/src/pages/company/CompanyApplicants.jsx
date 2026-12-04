@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import PostedJobCard from "../../components/helpers/PostedJobCard";
 import Badge from "../../components/global/Badge";
 import { badgeType, formattedDate, getInitials } from "../../components/helpers/ColorAndBadge";
 import Button from "../../components/global/Button";

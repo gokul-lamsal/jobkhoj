@@ -9,7 +9,6 @@ import Button from "../../components/global/Button";
 import { FiCheck, FiPhone, FiX } from "react-icons/fi";
 import { onlyUrl } from "../../components/helpers/CompanyCard";
 import { FaLink } from "react-icons/fa";
-import Pagination from "../../components/global/Pagination";
 import { modal } from "../../components/helpers/Modal";
 import Loader from "../../components/helpers/Loader";
 import ErrorLoader from "../../components/helpers/ErrorLoader";
@@ -187,18 +186,7 @@ const AdminPendingCompany = () => {
         </table>
       </div>
 
-      <div className="border border-t-0 justify-between   flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-b-2xl">
-
-        <Pagination shown={8} pagination={{
-          "pagination": {
-            "page": 1,
-            "limit": 10,
-            "total": 12,
-            "totalPages": 2
-          }
-        }} />
-
-      </div>
+    
     </div>
   );
 };

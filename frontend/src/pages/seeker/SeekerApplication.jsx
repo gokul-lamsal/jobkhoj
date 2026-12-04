@@ -60,7 +60,6 @@ function SeekerApplication() {
           ))}
         </div>
 
-        {/* last part */}
         <div className="border  mt-4 flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-t-2xl">
          
 

@@ -105,7 +105,6 @@ const Home = () => {
             follow every application from one place.
           </p>
         </div>
-        {/* Search bar */}
         <form onSubmit={handleSearch} className="w-full">
           <SearchBar onChange={filterChange} filter={filter} setFilter={setFilter} />
         </form>
@@ -138,7 +137,6 @@ const Home = () => {
           ))}
         </div>
       </section>
-      {/* Latest openings */}
       <LatestOpening />
 
       {/* Browse by job type */}
@@ -193,7 +191,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="mx-4 mb-10 sm:mx-6 lg:mx-10 lg:mb-15">
         <div className="flex flex-col gap-6 rounded-3xl bg-linear-to-r from-indigo-600 to-indigo-900 px-6 py-8 sm:px-8 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">

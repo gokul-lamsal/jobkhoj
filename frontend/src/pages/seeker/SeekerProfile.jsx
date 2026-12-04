@@ -22,7 +22,7 @@ export const SeekerResume = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
 
-  const loadResume = useCallback(async () => {
+  const loadResume = async () => {
     try {
       const { data } = await api.get("/api/users/profile");
       setResume(data?.data?.resumeUrl ?? null);
@@ -31,11 +31,11 @@ export const SeekerResume = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     loadResume();
-  }, [loadResume]);
+  }, []);
 
   const handleResumeUpload = async (e) => {
     const f = e.target.files?.[0];
@@ -64,7 +64,7 @@ export const SeekerResume = () => {
     }
   };
 
-   const redirectUrl = resume ? import.meta.env.VITE_API_URL + resume : null;
+  const redirectUrl = resume ? import.meta.env.VITE_API_URL + resume : null;
 
 
   const fileName = resume

@@ -67,110 +67,7 @@ function SeekerDashBoard() {
     toast.success("Logged out successfully.", { toastId: "logout-success" });
   };
 
-  const [jobInfo, setJobInfo] = useState({
-    jobs: [
-      {
-        id: 1,
-        title: "Frontend Developer",
-        company: "TechCorp Pvt Ltd",
-        initials: "TC",
-        jobType: "Full time",
-        location: "Lalitpur, Nepal",
-        accentColor: "purple",
-        salary: "NPR 50k-70k",
-        postedAgo: "posted 2 days ago",
-        applydue: "apply before 30 Nov 2026",
-        status: "pending",
-      },
-      {
-        id: 2,
-        title: "Full Stack Engineer",
-        company: "InnoLabs",
-        location: "Lalitpur, Nepal",
-        initials: "IL",
-        accentColor: "blue",
-        jobType: "Internship",
-        salary: "NPR 50k-70k",
-        postedAgo: "posted 3 days ago",
-        applydue: "applly before 05 Sep 2026",
-        status: "Accepted",
-      },
-      {
-        id: 3,
-        title: "UI/UX Designer",
-        company: "InnoLabs",
-        location: "Kathmandu, Nepal",
-        initials: "IL",
-        accentColor: "blue",
-        salary: "NPR 50k-70k",
-        jobType: "Contract",
-        postedAgo: "posted 5 days ago",
-        applydue: "apply before 08 Oct 2026",
-        status: "Pending",
-      },
-    ],
-    companies: [
-      {
-        id: "comp_01",
-        name: "TechCorp Pvt Ltd",
-        initials: "TC",
-        slug: "techcorp-pvt-ltd",
-        accentColor: "indigo",
-        location: { city: "Lalitpur", country: "Nepal", isRemote: false },
-        description:
-          "TechCorp Pvt Ltd is a leading industry player focusing on innovative solutions.",
-        website: "https://techcorp.com",
-      },
-      {
-        id: "comp_02",
-        name: "InnoLabs",
-        initials: "IL",
-        slug: "innolabs",
-        accentColor: "blue",
-        location: { city: "Kathmandu", country: "Nepal", isRemote: false },
-        description:
-          "InnoLabs is a leading industry player focusing on innovative solutions.",
-        website: "https://innolabs.com",
-      },
-      {
-        id: "comp_03",
-        name: "Global Solutions",
-        initials: "GS",
-        slug: "global-solutions",
-        accentColor: "green",
-        location: { city: null, country: null, isRemote: true },
-        description:
-          "Global Solutions is a leading industry player focusing on innovative solutions.",
-        website: "https://globalsolutions.com",
-      },
-    ],
-    notification: [
-      {
-        id: "notification-1",
-        title: "Application Status Updated",
-        message: "Your application for Frontend Developer has been accepted",
-        type: "APPLICATION_UPDATE",
-        isRead: true,
-        createdAt: "2026-11-17",
-      },
-      {
-        id: "notification-2",
-        title: "Application Status Updated",
-        message: "Your application for UI/UX Designer has been rejected",
-        type: "APPLICATION_UPDATE",
-        isRead: true,
-        createdAt: "2026-11-16",
-      },
-      {
-        id: "notification-3",
-        title: "Application Status Updated",
-        message: "Your application for DevOps Intern has been accepted",
-        type: "APPLICATION_UPDATE",
-        isRead: false,
-        createdAt: "2026-11-10",
-      },
-    ],
-  });
+ 
 
   const [loading, setLoading] = useState(true);
   const { id } = useParams();
@@ -343,7 +240,6 @@ function SeekerDashBoard() {
                     key={i}
                     className="group flex flex-col gap-3.5 bg-white border border-gray-200 rounded-2xl p-4 cursor-pointer transition-all duration-200 hover:scale-102"
                   >
-                    {/* Top: logo + title + company */}
                     <div className="flex items-start gap-3">
                       <div
                         className={`h-11 w-11 shrink-0 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.type]}`}
@@ -360,7 +256,6 @@ function SeekerDashBoard() {
                       </div>
                     </div>
 
-                    {/* Middle: badge + location */}
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge type={badgeType[job.type]} text={job.type} />
                       <div className="flex items-center gap-0.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
@@ -369,7 +264,6 @@ function SeekerDashBoard() {
                       </div>
                     </div>
 
-                    {/* Bottom: salary + posted / due */}
                     <div className="flex items-center justify-between border-t border-gray-100 pt-3">
                       <span className="font-bold text-[15px] text-gray-400">
                         {job.salary}
