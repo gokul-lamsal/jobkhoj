@@ -72,7 +72,7 @@ export const SeekerResume = () => {
     : "No file chosen";
 
   return (
-    <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 flex flex-col justify-center gap-3 w-[25rem]">
+    <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 md:px-5 md:py-6 flex flex-col justify-center gap-3 ">
       <div>
         <h2 className="font-bold text-2xl">Resume</h2>
       </div>
@@ -107,7 +107,7 @@ export const SeekerResume = () => {
         </label>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {resume ? (
           <a href={redirectUrl} target="_blank" rel="noopener noreferrer">
             <Button
@@ -272,10 +272,10 @@ const SeekerProfile = () => {
             </div>
           </div>)
         }
-        <div className="flex gap-5 pb-5">
+        <div className="flex flex-col gap-2 pb-5 md:flex-row md:gap-5 md:pb-5">
           <div className="flex flex-col gap-3">
-            <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 flex flex-col items-center justify-center gap-3 w-[25rem]">
-              <div className="p-2 w-30 h-30 text-white font-bold bg-linear-to-r  from-fuchsia-600 to-purple-600 rounded-full flex justify-center items-center tracking-wider text-3xl">
+            <div className="bg-white border border-gray-300 rounded-2xl shadow-sm px-5 py-6 md:px-5 md:py-6 flex flex-col items-center justify-center gap-3 ">
+              <div className="p-2 w-15 md:w-30 h-15 md:h-30 text-white font-bold bg-linear-to-r  from-fuchsia-600 to-purple-600 rounded-full flex justify-center items-center tracking-wider text-xl md:text-3xl">
                 {getInitials(profile.fullName)}
               </div>
               <div className="flex flex-col justify-center items-center ">
@@ -299,7 +299,7 @@ const SeekerProfile = () => {
                   <div className="flex flex-col gap-2 w-[50%]">
                     <label htmlFor="name">Full name</label>
                     <div className=" w-full flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
-                      <p><FiUser /></p>
+                      <p><FiUser color="gray" /></p>
                       <input onChange={handleChange} type="text" name="fullName" id="name" placeholder={"Your name here"} value={profile.fullName} className="outline-none w-full" />
                     </div>
                   </div>
@@ -307,7 +307,7 @@ const SeekerProfile = () => {
                   <div className="flex flex-col gap-2 w-[50%]">
                     <label htmlFor="phone">phone</label>
                     <div className="flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
-                      <p><FiPhone /></p>
+                      <p><FiPhone color="gray" /></p>
                       <input onChange={handleChange} type="text" name="phone" id="phone" placeholder={"Enter your phone here"} className="outline-none w-full" value={profile.phone} />
                     </div>
                   </div>
@@ -316,7 +316,7 @@ const SeekerProfile = () => {
                 <div className="flex flex-col gap-2 w-full mt-4">
                   <label htmlFor="location">Location</label>
                   <div className="flex  items-center gap-2 border border-purple-600 rounded-md p-2 focus-within:ring-4 focus-within:ring-purple-100 ">
-                    <p><IoLocationOutline /></p>
+                    <p ><IoLocationOutline color="gray" /></p>
                     <input onChange={handleChange} type="text" name="location" id="location" placeholder={"Your location here"} className="outline-none w-full" value={profile.location} />
                   </div>
                 </div>
@@ -353,7 +353,7 @@ const SeekerProfile = () => {
           </div>
         </div>
         <div className="flex justify-end items-center py-5">
-          <div className="flex gap-2 h-[3rem] w-[18%]">
+          <div className="flex gap-2 h-[3rem] w-[35%] md:w-[18%]">
             <Button type='button' text={"Save Profile"} onClick={handleSubmit} isLoading={btnIsloading} />
           </div>
         </div>

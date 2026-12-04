@@ -278,7 +278,7 @@ function SeekerDashBoard() {
   return (
     <main className="my-8 flex flex-col justify-center">
       <section className="flex flex-col gap-6">
-        <div className="flex justify-between items-center py-10 px-8 rounded-2xl bg-primary">
+        <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center justify-center items-center py-10 px-8 rounded-2xl bg-primary">
           <div className="flex flex-col gap-1">
             <p className="text-white text-md font-bold">{formatted}</p>
             <h1 className="text-white text-3xl font-bold">
@@ -288,9 +288,9 @@ function SeekerDashBoard() {
               You have {getStatus("PENDING")} pending applications.
             </p>
           </div>
-          <div>
-            <Link to={"/seeker/browse"}>
-              <span className="px-4 py-2 rounded-4xl font-semibold text-lg flex items-center cursor-pointer gap-2 bg-white">
+          <div className="w-full md:w-fit ">
+            <Link to={"/seeker/browse"} className="">
+              <span className="px-4 py-2 rounded-4xl font-semibold text-lg flex justify-between items-center md:flex-row md:items-center cursor-pointer gap-2 bg-white">
                 Browse jobs{" "}
                 <FaArrowRight
                   size={45}
@@ -301,7 +301,9 @@ function SeekerDashBoard() {
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-5 ">
+
+        {/* status part */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 ">
           {stats.map(({ label, value, color, Icon, bg }) => (
             <StatsCard
               label={label}
@@ -314,12 +316,12 @@ function SeekerDashBoard() {
         </div>
       </section>
 
-      <section className="my-8 flex gap-6 min-w-full">
-        <div className="flex flex-col gap-8 w-[75%]">
+      <section className="my-8 flex flex-col gap-2 md:flex-row md:gap-6 min-w-full">
+        <div className="flex flex-col gap-8 w-full md:w-[75%]">
           {/* start of latest jop section */}
           <div className="flex flex-col gap-4 py-4 px-5 border border-gray-300 bg-white cursor-pointer rounded-2xl">
-            <div className="flex justify-between items-center">
-              <div>
+            <div className="flex gap-2 md:flex-row justify-between items-center">
+              <div className="w-45 md:w-full">
                 <h1 className="text-xl font-bold">Latest jobs</h1>
                 <p className="text-sm text-gray-500">
                   Newest openings from approved companies
@@ -327,72 +329,54 @@ function SeekerDashBoard() {
               </div>
               <div>
                 <Link to={"/seeker/browse"}>
-                  <span className="text-purple-700  hover:underline cursor-pointer font-semibold">
+                  <span className="text-purple-700 text-nowrap hover:underline cursor-pointer font-semibold">
                     Browse all jobs
                   </span>
                 </Link>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-1 gap-5 ">
+            <div className="grid grid-cols-1 gap-1 lg:grid-cols-3 lg:gap-5 ">
               {jobInfos.map((job, i) => {
                 return (
                   <Link
                     to={`/seeker/browse/${job.id}`}
                     key={i}
-                    className=" py-4 group px-5 flex flex-col gap-4 bg-white cursor-pointer rounded-2xl hover:scale-102 transition-all duration-200 "
+                    className="group flex flex-col gap-3.5 bg-white border border-gray-200 rounded-2xl p-4 cursor-pointer transition-all duration-200 hover:scale-102"
                   >
-                    <div className="flex justify-between ">
-                      <div className="flex gap-4 items-center">
-                        <div
-                          className={`h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-lg bg-linear-to-b ${gradients[job.type]}`}
-                        >
-                          {getInitials(job.title)}
-                        </div>
-                        <div className="flex flex-col gap-1 ">
-                          <div className="flex gap-2">
-                            <h3 className="font-bold -mt-0.5 text-lg">
-                              {job.title}
-                            </h3>
-                            <div className="shrink-0">
-                              <Badge
-                                type={badgeType[job.type]}
-                                text={job.type}
-                              />
-                            </div>
-                          </div>
-                          <div className="text-gray-400 flex text-sm gap-4 items-center">
-                            <div>
-                              <span className=" text-sm  -mt-0.5 font-semibold text-gray-400">
-                                {job.company.name}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-0.5">
-                              <span>
-                                <MdOutlineLocationOn size={17} />
-                              </span>
-                              <span>{job.location}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <span>
-                                <TbCurrencyRupeeNepalese size={17} />
-                              </span>
-                              <span>{job.salary}</span>
-                            </div>
-                          </div>
-                          <div className="text-gray-400 flex text-sm gap-4 items-center">
-                            <span className=" text-sm  -mt-0.5 font-semibold text-gray-400">
-                              {job.postedAgo}
-                            </span>
-                            <span className=" text-sm  -mt-0.5 font-semibold text-gray-400">
-                              {job.applydue}
-                            </span>
-                          </div>
-                        </div>
+                    {/* Top: logo + title + company */}
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`h-11 w-11 shrink-0 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.type]}`}
+                      >
+                        {getInitials(job.title)}
                       </div>
-                      <div>
-                        <span className="inline-flex group-hover:text-blue-800 transition-colors duration-200 group-hover:border-blue-600 items-center justify-center border border-gray-300 rounded-lg p-2">
-                          <FaLocationArrow size={25} />
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <h3 className="font-bold text-base leading-snug line-clamp-2">
+                          {job.title}
+                        </h3>
+                        <span className="text-sm font-semibold text-gray-600 truncate">
+                          {job.company.name}
                         </span>
+                      </div>
+                    </div>
+
+                    {/* Middle: badge + location */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge type={badgeType[job.type]} text={job.type} />
+                      <div className="flex items-center gap-0.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
+                        <MdOutlineLocationOn size={15} />
+                        <span>{job.location}</span>
+                      </div>
+                    </div>
+
+                    {/* Bottom: salary + posted / due */}
+                    <div className="flex items-center justify-between border-t border-gray-100 pt-3">
+                      <span className="font-bold text-[15px] text-gray-400">
+                        {job.salary}
+                      </span>
+                      <div className="flex flex-col items-end text-xs font-semibold text-gray-600">
+                        <span>{job.postedAgo}</span>
+                        <span>{job.applydue}</span>
                       </div>
                     </div>
                   </Link>
@@ -403,24 +387,23 @@ function SeekerDashBoard() {
 
           {/* start of the  comapanies card section  */}
           <div className="flex flex-col gap-4 py-4 px-5 border border-gray-300 bg-white cursor-pointer rounded-2xl">
-            <div className="flex justify-between items-center">
-              <div>
+            <div className="flex justify-between items-center md:flex-row md:justify-between md:items-center">
+              <div className="w-45 md:w-full">
                 <h1 className="text-xl font-bold">Companies</h1>
                 <p className="text-sm text-gray-500">
                   Approved employers on Lunar Portal
                 </p>
               </div>
               <div>
-                <Link to={"/seeker/company"}>
-                  <span className="text-purple-700  hover:underline cursor-pointer font-semibold">
-                    Browse companies
+                <Link to={"/seeker/company"} className="md:w-full">
+                  <span className="text-purple-700 text-nowrap hover:underline cursor-pointer font-semibold">
+                    Browse all
                   </span>
                 </Link>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-col-1 gap-2 lg:grid lg:grid-cols-3 lg:gap-4">
               {companies.map((companyInfo, i) => (
-                
                 <Link
                   to={`/seeker/company/${companyInfo.id}`}
                   key={i}
@@ -469,7 +452,7 @@ function SeekerDashBoard() {
 
         {/* start of the left side (Quick actions section)  */}
 
-        <div className=" flex flex-col gap-6 w-[25rem] ">
+        <div className=" flex flex-col gap-6 w-full lg:w-[25rem] ">
           <div className="flex flex-col gap-4 border border-gray-300 rounded-2xl px-4 py-6 bg-white">
             <h1 className="text-xl font-bold">Quick actions</h1>
             <Link to={"/seeker/saved"}>
