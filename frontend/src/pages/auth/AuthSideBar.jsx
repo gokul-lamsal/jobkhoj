@@ -22,7 +22,7 @@ const AuthSideBar = () => {
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-2">
           <div className="font-bold flex items-center justify-center rounded-lg text-xl w-8 h-8 text-center bg-amber-50">
-            <span>L</span>
+            <span>J</span>
           </div>
           <h1 className="text-xl font-bold text-white">Job portal</h1>
         </div>

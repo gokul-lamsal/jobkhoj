@@ -55,8 +55,8 @@ export const SearchDropDown = ({ selectedType, setSelectedType, dropDownOptions,
 const SearchBar = ({ onChange, filter = { search: "", location: "" } }) => {
     const [selectedType, setSelectedType] = useState(null)
     return (
-        <div className=" max-w-280 bg-white border gap-4 border-gray-200 shadow-lg shadow-indigo-100 p-2 rounded-xl flex items-center ">
-            <div className="flex w-[22rem]  items-center gap-2 px-4">
+        <div className="mx-auto flex w-full sm:w-fit  max-w-[50rem] items-center gap-3 rounded-xl border border-gray-200 bg-white p-2 shadow-lg shadow-indigo-100 sm:gap-4">
+            <div className="flex w-[18rem] items-center gap-2 px-4">
                 <CiSearch color="gray" size={20} className="shrink-0" />
                 <input
                     type="text"
@@ -69,7 +69,7 @@ const SearchBar = ({ onChange, filter = { search: "", location: "" } }) => {
             </div>
 
             {/* Location */}
-            <div className="flex w-[15rem] min-w-0 items-center gap-2 pl-4 pr-2 border-l border-gray-200">
+            <div className="flex w-[13rem] min-w-0 items-center gap-2 border-l border-gray-200 pl-4 pr-2">
                 <CiLocationOn color="gray" size={20} className="shrink-0" />
                 <input
                     type="text"
@@ -83,7 +83,7 @@ const SearchBar = ({ onChange, filter = { search: "", location: "" } }) => {
 
             
 
-            <div className="w-[8rem] ">
+            <div className="w-[7rem] ">
                 <Button text={"Search"} />
             </div>
         </div>

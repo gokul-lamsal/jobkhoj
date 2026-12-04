@@ -96,24 +96,23 @@ const Home = () => {
     <main >
       <section className="flex flex-col justify-center items-center gap-3   py-8 bg-linear-to-b from-indigo-50 via-indigo-50/40 to-white">
         <div className="flex flex-col mt-6 gap-4 items-center text-center">
-          <h1 className="text-5xl font-extrabold">
-            Find the internship or job
-            <br />
-            that <span className="text-primary">fits you</span>.
+          <h1 className="text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+            Find the internship or job that{" "}
+            <span className="text-primary">fits you</span>.
           </h1>
-          <p className="text-[18px] text-gray-500 max-w-xl">
+          <p className="text-base text-gray-500 max-w-xl sm:text-[18px]">
             Browse openings from verified companies, apply in one click and
             follow every application from one place.
           </p>
         </div>
         {/* Search bar */}
-        <form onSubmit={handleSearch}>
+        <form onSubmit={handleSearch} className="w-full">
           <SearchBar onChange={filterChange} filter={filter} setFilter={setFilter} />
         </form>
 
 
         {/* Popular tags */}
-        <div className="flex gap-2.5 mt-3 text-sm items-center">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm sm:gap-2.5">
           <span className="text-gray-700">Popular:</span>
           {popularTags.map((tag) => (
             <Link to={`/browse?search=${tag}`}>
@@ -145,7 +144,7 @@ const Home = () => {
       {/* Browse by job type */}
       <section className="flex flex-col gap-4   pt-8 mb-8">
         <h2 className="text-xl font-bold">Browse by job type</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4  gap-6">
           {jobTypes.map((job, i) => (
             <Link to={`/browse?type=${job.label}`}  key={i}>
               <div
@@ -170,18 +169,18 @@ const Home = () => {
       </section>
 
       {/* How it works */}
-      <section className="flex flex-col gap-8   pt-12 pb-8 mb-10 border-b border-t border-gray-300 bg-white">
-        <div className="flex flex-col justify-center items-center text-center">
-          <h2 className="text-2xl font-extrabold">How it works</h2>
-          <p className="text-lg text-gray-500">
+      <section className="flex flex-col gap-8 pt-12 pb-8 mb-10 border-b border-t border-gray-300 bg-white">
+        <div className="flex flex-col justify-center items-center text-center px-4">
+          <h2 className="text-xl font-extrabold sm:text-2xl">How it works</h2>
+          <p className="text-base text-gray-500 sm:text-lg">
             Three simple steps to your next role.
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8 lg:gap-10">
           {steps.map((s, i) => (
             <div
               key={i}
-              className="flex flex-col gap-2 items-center text-center p-6"
+              className="flex flex-col gap-2 items-center text-center p-4 sm:p-6"
             >
               <s.icon
                 size={45}
@@ -195,19 +194,19 @@ const Home = () => {
       </section>
 
       {/* CTA */}
-      <section className="   mx-10 mb-15">
-        <div className="flex  justify-between items-center   rounded-3xl bg-linear-to-r from-indigo-600  to-indigo-900 px-8 py-12">
-          <div>
-            <h2 className="text-2xl font-extrabold text-white">
+      <section className="mx-4 mb-10 sm:mx-6 lg:mx-10 lg:mb-15">
+        <div className="flex flex-col gap-6 rounded-3xl bg-linear-to-r from-indigo-600 to-indigo-900 px-6 py-8 sm:px-8 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-xl font-extrabold text-white sm:text-2xl">
               Hiring? Post your first job.
             </h2>
-            <p className="text-[15px] mt-2 text-gray-300 max-w-md">
+            <p className="mt-2 max-w-md text-sm text-gray-300 sm:text-[15px]">
               Create a company account. Our team reviews every company before it
               can post, so job seekers can trust what they see.
             </p>
           </div>
-          <Link to="/register?type=company" >
-            <button className="px-4 py-2  text-[16px] border-2 cursor-pointer font-bold text-indigo-700 bg-white rounded-xl">
+          <Link to="/register?type=company" className="w-full shrink-0 sm:w-auto">
+            <button className="w-full cursor-pointer rounded-xl border-2 bg-white px-4 py-2 text-[16px] font-bold text-indigo-700 sm:w-auto">
               Register your company
             </button>
           </Link>

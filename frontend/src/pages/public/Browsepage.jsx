@@ -86,7 +86,7 @@ const Browsepage = () => {
     <main>
       {/* search bar */}
       <section className='bg-white mb-5 py-4 h-30 border-b-2 flex items-center justify-center gap-3 border-slate-200/70   text-center'>
-        <form onSubmit={handleFetch}>
+        <form onSubmit={handleFetch} className="w-full">
           <SearchBar onChange={filterChange} filter={filter} setFilter={setFilter} />
         </form>
       </section>

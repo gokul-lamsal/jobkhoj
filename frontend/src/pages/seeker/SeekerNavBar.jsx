@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { FaChevronDown } from "react-icons/fa6";
-import { FiBell, FiLogOut, FiUser } from "react-icons/fi";
+import { FiBell, FiLogOut, FiMenu, FiUser, FiX } from "react-icons/fi";
 import Button from "../../components/global/Button";
 import { IoGrid } from "react-icons/io5";
 import { HiViewGrid } from "react-icons/hi";
@@ -13,12 +13,12 @@ import api from "../../components/api/api";
 const LoginBtns = () => {
   return (
     <>
-      <Link to={"/login"}>
+      <Link to={"/login"} className="hidden sm:block">
         <button className="px-6 py-2 cursor-pointer border h-10  border-gray-300 rounded-3xl">
           Log in
         </button>
       </Link>
-      <Link to={"/register"}>
+      <Link to={"/register"} className="hidden sm:block">
         <button className=" px-6 py-2 cursor-pointer border h-10 border-primary text-white shadow-lg bg-primary rounded-3xl">
           Sign up
         </button>
@@ -60,7 +60,7 @@ const SeekerProfile = ({ user, logout, hasUnread }) => {
           text={
             <>
               <BsFillGridFill size={16} />
-              <span className="ml-2">Dashboard</span>
+              <span className="ml-2 hidden sm:inline">Dashboard</span>
             </>
           }
           type="button"
@@ -139,8 +139,15 @@ const SeekerProfile = ({ user, logout, hasUnread }) => {
     </>
   );
 };
-const SeekerNavBar = ({ navLinks = [],hasUnread }) => {
+const SeekerNavBar = ({ navLinks = [], hasUnread }) => {
   const { user, logout } = useContext(AuthContext);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
 
   if (navLinks.length === 0) {
     return (
@@ -150,28 +157,33 @@ const SeekerNavBar = ({ navLinks = [],hasUnread }) => {
     );
   }
 
+  const mobileLinkClass = ({ isActive }) =>
+    `block rounded-xl px-4 py-3 text-base font-semibold transition-colors duration-200 ${isActive
+      ? "bg-blue-50 text-blue-700"
+      : "text-gray-600 hover:bg-slate-50 hover:text-gray-900"
+    }`;
+
   return (
-    <nav className="seekerNav flex justify-between items-center h-19">
-      <div className="flex  items-center">
+    <nav className="seekerNav relative flex items-center justify-between h-16 lg:h-19">
+      <div className="flex min-w-0 items-center">
         <Link to="">
-          <h1 className="text-2xl  font-bold">
+          <h1 className="text-xl font-bold sm:text-2xl">
             <span>Job </span>
             <span className="bg-linear-to-r from-indigo-600 via-purple-500 to-pink-500 bg-clip-text text-transparent">
               Portal.
             </span>
           </h1>
         </Link>
-        <ul className="flex items-center gap-5 ml-15 text-lg">
+        <ul className="hidden items-center gap-5 ml-6 text-lg lg:flex xl:ml-15">
           {navLinks.map((e) => {
             return (
               <li key={e.title}>
                 <NavLink
                   to={e.location}
                   className={({ isActive }) =>
-                    `px-4 py-2 rounded-4xl transition-colors duration-200 ${
-                      isActive
-                        ? "text-blue-700 bg-blue-200/50"
-                        : "text-gray-400"
+                    `px-4 py-2 rounded-4xl transition-colors duration-200 ${isActive
+                      ? "text-blue-700 bg-blue-200/50"
+                      : "text-gray-400"
                     }`
                   }
                 >
@@ -182,9 +194,60 @@ const SeekerNavBar = ({ navLinks = [],hasUnread }) => {
           })}
         </ul>
       </div>
-      {/* login buttons or profile */}
-      <div className="flex items-center gap-3 h-10">
+
+      {/* login buttons or profile + mobile toggle */}
+      <div className="flex shrink-0 items-center gap-2 h-10 sm:gap-3">
         {user ? <SeekerProfile hasUnread={hasUnread} user={user} logout={logout} /> : <LoginBtns />}
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-controls="seeker-mobile-menu"
+          aria-expanded={menuOpen}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors duration-200 hover:bg-slate-50 hover:text-gray-900 cursor-pointer lg:hidden"
+        >
+          {menuOpen ? <FiX size={18} /> : <FiMenu size={18} />}
+        </button>
+      </div>
+
+      {/* mobile drawer */}
+      <div
+        id="seeker-mobile-menu"
+        className={`absolute left-0 right-0 top-full z-40 overflow-hidden border-b-2 border-slate-200 bg-white shadow-lg transition-all duration-300 ease-out lg:hidden ${menuOpen ? "max-h-[75vh] opacity-100" : "max-h-0 opacity-0"
+          }`}
+      >
+        <div className="flex max-h-[75vh] flex-col gap-1 overflow-y-auto p-3">
+          {navLinks.map((e) => (
+            <NavLink
+              key={e.title}
+              to={e.location}
+              onClick={() => setMenuOpen(false)}
+              className={mobileLinkClass}
+            >
+              {e.title}
+            </NavLink>
+          ))}
+
+          {!user && (
+            <div className="mt-2 flex flex-col gap-2 border-t border-gray-200 pt-3 sm:hidden">
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-xl border border-gray-300 px-4 py-2.5 text-center text-sm font-semibold text-gray-700"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg"
+              >
+                Sign up
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </nav>
   );
