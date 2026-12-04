@@ -5,7 +5,7 @@ const sliceBadge = (text) => {
 const Badge = ({ type = "close", text }) => {
   return (
     <span
-      className={`badge capitalize flex items-center text-[14px] badge-${type}`}
+      className={`badge capitalize  flex items-center text-[14px] badge-${type}`}
     >
       {sliceBadge(text)}
     </span>
