@@ -122,8 +122,8 @@ const SeekerJobPage = () => {
         />
       )}
 
-      <section className="flex gap-5">
-        <div className=" flex flex-col gap-4 my-4 py-6 w-[75%]">
+      <section className="flex flex-col md:flex-row md:gap-5">
+        <div className=" flex flex-col gap-4 my-4 py-6 md:my-4 md:py-6 w-full md:w-[75%]">
           <div className="flex flex-col gap-5 border-2 rounded-xl px-5 py-5 border-gray-200 bg-white cursor-pointer">
             {/* Header */}
             <div className="flex justify-between items-start gap-4">
