@@ -7,6 +7,8 @@ import Button from '../global/Button'
 export const onlyUrl = (url) => {
     const splitUrl = url.split("https://")
     if (splitUrl.length < 2) return url
+    const urlChar = splitUrl[splitUrl.length - 1]
+    if(urlChar.length > 10) return  splitUrl[splitUrl.length - 1].slice(0,10) + ".com"
     return splitUrl[splitUrl.length - 1]
 }
 
@@ -36,7 +38,7 @@ const CompanyCard = ({ id, name, initials, accentColor, location, description, w
                     ? description.slice(0, 120) + "..."
                     : description}
             </div>
-            <div className='flex justify-between items-center'>
+            <div className='flex justify-between  items-center'>
                 <a href={website} target="_blank" rel="noopener noreferrer">
                     <div className='text-purple-500 hover:underline flex items-center gap-1.5 text-[15px] font-semibold'>
                         <FaLink />

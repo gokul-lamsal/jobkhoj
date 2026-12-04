@@ -44,8 +44,8 @@ const SeekerSavedJobPage = () => {
     <main>
 
       <section className="py-8 ">
-        <div className="flex justify-between">
-          <div>
+        <div className="flex md:justify-between md:flex-row flex-col gap-3">
+          <div >
 
             <h1 className="font-bold text-2xl">Saved jobs</h1>
             <p className="text-sm text-gray-400">
@@ -58,7 +58,7 @@ const SeekerSavedJobPage = () => {
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-5 mt-10 ">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10 ">
 
           {savedjobs.map(({job}) => {
             return (
