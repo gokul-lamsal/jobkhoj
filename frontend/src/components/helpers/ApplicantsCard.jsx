@@ -37,16 +37,16 @@ const ApplicantsCard = ({
   const extraSkills = visibleSkills.length - shownSkills.length;
 
   return (
-    <div className="flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-5 transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow">
+    <div className="flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-gray-300 bg-white p-4 transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow sm:p-5">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-bl from-violet-500 to-fuchsia-500 text-xl font-bold text-white">
             {initials}
           </div>
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <div className='text-xl font-bold'>
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-x-2">
+              <div className='truncate text-lg font-bold sm:text-xl'>
                 {name}
               </div>
               <div className="text-[14px] text-gray-500">
@@ -55,19 +55,19 @@ const ApplicantsCard = ({
               </div>
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
-              <p className="flex items-center gap-1 text-gray-500">
-                <MdOutlineEmail />
+              <p className="flex min-w-0 items-center gap-1 break-all text-gray-500">
+                <MdOutlineEmail className="shrink-0" />
                 {email}
               </p>
-              <p className="flex items-center gap-1 text-gray-500">
-                <FiPhone />
+              <p className="flex min-w-0 items-center gap-1 text-gray-500">
+                <FiPhone className="shrink-0" />
                 {phone}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="ml-auto flex shrink-0 flex-col items-end gap-2">
           <Badge
             type={statusBadge[status.toLowerCase()]}
             text={"● " + status}
@@ -120,8 +120,8 @@ const ApplicantsCard = ({
       </div>
 
      
-      <div className="mt-auto flex h-10 shrink-0 items-center justify-between gap-4">
-        <div className="h-10">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 sm:h-10 sm:flex-nowrap sm:gap-4">
+        <div className="h-10 w-full sm:w-auto">
           {redirectUrl && (
             <a href={redirectUrl} target="_blank" rel="noopener noreferrer">
               <Button
@@ -140,8 +140,8 @@ const ApplicantsCard = ({
         </div>
 
         {!viewOnly && (isPending ? (
-          <div className="flex gap-3 ml-auto">
-            <div className="h-9 w-24">
+          <div className="flex w-full gap-2 sm:ml-auto sm:w-auto sm:gap-3">
+            <div className="h-9 flex-1 sm:w-24 sm:flex-none">
               <Button
                 type="button"
                 onClick={onAccept}
@@ -154,7 +154,7 @@ const ApplicantsCard = ({
                 classname="inline-flex items-center justify-center gap-1.5 border border-emerald-200 bg-emerald-50! text-sm font-medium text-emerald-700! hover:border-emerald-300 hover:bg-emerald-100!"
               />
             </div>
-            <div className="h-9 w-24">
+            <div className="h-9 flex-1 sm:w-24 sm:flex-none">
               <Button
                 type="button"
                 onClick={onReject}
@@ -169,8 +169,8 @@ const ApplicantsCard = ({
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-center">
-            <p className="text-[14px] text-gray-500">
+          <div className="flex w-full items-center justify-center sm:w-auto">
+            <p className="text-center text-[14px] text-gray-500">
               Decision made. Candidate was notified.
             </p>
           </div>

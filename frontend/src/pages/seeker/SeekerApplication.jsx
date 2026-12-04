@@ -54,7 +54,7 @@ function SeekerApplication() {
 
         {/* status part */}
 
-        <div className="grid grid-cols-4 mt-10  gap-5 ">
+        <div className="grid grid-cols-2 md:grid-cols-4 mt-10  gap-5 ">
           {stats.map(({ label, value, textColor }) => (
             <StatsCard label={label} value={value} textColor={textColor} />
           ))}
@@ -62,21 +62,12 @@ function SeekerApplication() {
 
         {/* last part */}
         <div className="border  mt-4 flex gap-3 border-gray-300  py-4.5 px-5 bg-white rounded-t-2xl">
-          {
-            ["All", "Pending", "Accepted", "Rejected"].map((e) => {
-              return (
-                <button onClick={() => setCurrentStatus(e)} key={e} className={`px-5 text-[14px] font-semibold py-2 transition-all duration-200 ease-in-out cursor-pointer border  ${(e === currentStatus) ? "bg-primary  border-primary text-white" : "bg-white text-gray-600   border-gray-300"} rounded-full`}>
-                  {e}
-                </button>
-              )
-            })
-          }
-
+         
 
 
         </div>
         {/* Table */}
-        <div className="w-full overflow-hidden rounded-b-2xl border border-t-0 border-gray-300 ">
+         <div className="w-full overflow-y-scroll lg:overflow-hidden lg:text-[14px] hide-scrollbar border border-t-0 border-gray-300">
           <table className="border w-full   text-left">
             <thead className="border-b  border-gray-300">
               <tr className="text-[14px] uppercase tracking-wider  text-gray-500">
@@ -96,7 +87,7 @@ function SeekerApplication() {
                     <tr key={job.id}>
                       <td className=" py-4.5 px-5 font-semibold">
                         <div className='flex gap-3 '>
-                          <div className={`h-10 w-10 rounded-xl flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.job.type]}`} >
+                          <div className={`h-10 w-10 rounded-xl hidden md:flex items-center justify-center text-white font-bold text-sm bg-linear-to-b ${gradients[job.job.type]}`} >
                             {getInitials(job.job.title)}
                           </div>
                           <div className='flex flex-col '>
@@ -109,10 +100,10 @@ function SeekerApplication() {
                       <td className=" py-4.5 px-5 font-semibold">{<Badge type={badgeType[job.job.type]} text={job.job.type} />}</td>
                       <td className=" py-4.5 px-5  text-gray-500">{job.job.location}</td>
                       <td className=" py-4.5 px-5 ">{formattedDate(job.appliedAt)}</td>
-                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={statusBadge[job.status.toLowerCase()]} text={"● " + job.status} />}</td>
-                      <td className=" py-4.5 px-5 font-semibold">
+                      <td className=" py-4.5 px-5 font-semibold">{<Badge type={statusBadge[job.status.toLowerCase()]} text={job.status} />}</td>
+                      <td className=" py-4.5 px-5 font-semibold"  >
                         <Link to={`/seeker/browse/${job.jobId}`} >
-                          <Button type="button" text={"View job"} btnType="secondary" classname="text-gray-600!" />
+                          <Button type="button" text={"View "} btnType="secondary" classname="text-gray-600!" />
                         </Link>
                       </td>
                     </tr>

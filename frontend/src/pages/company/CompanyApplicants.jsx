@@ -73,23 +73,23 @@ const CompanyApplicants = () => {
   if (!jobData || !applicantData) return <ErrorLoader />;
   return (
     <div>
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
         <p className="text-gray-400">{applicantsData.breadcrumb.parent}</p>
 
         <p className="text-gray-400">&gt;</p>
 
-        <p className="font-semibold text-gray-800">{jobData.title}</p>
+        <p className="truncate font-semibold text-gray-800">{jobData.title}</p>
       </div>
 
-      <div className="mt-5 flex items-start gap-4">
-        <div className="flex h-[4rem] w-[4rem] shrink-0 items-center justify-center rounded-2xl bg-linear-to-r from-blue-500 to-blue-700">
-          <div className="text-2xl font-bold text-white">
+      <div className="mt-5 flex flex-wrap items-start gap-3 sm:gap-4">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-r from-blue-500 to-blue-700 sm:h-[4rem] sm:w-[4rem]">
+          <div className="text-lg font-bold text-white sm:text-2xl">
             {getInitials(jobData.title)}
           </div>
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <h1 className="truncate text-3xl font-bold">
+          <h1 className="truncate text-xl font-bold sm:text-3xl">
             {jobData.title}: Applicants
           </h1>
 
@@ -106,7 +106,7 @@ const CompanyApplicants = () => {
           </div>
         </div>
 
-        <Link to={`/employer/edit-job/${id}`} className="shrink-0">
+        <Link to={`/employer/edit-job/${id}`} className="w-full shrink-0 sm:ml-auto sm:w-auto">
           <Button
             type="button"
             text={
